@@ -8,7 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Estàs convidat/da a l'aniversari de la Greta!">
 <meta property="og:description" content="Festa de pijames · Dissabte 9 i diumenge 10 de gener · A partir de les 16:00 · Obre la teva invitació secreta">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://moisesruiz.github.io/festa-greta/og.png">
+<meta property="og:url" content="https://moisesruiz.github.io/festa-greta/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -336,7 +337,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // imatges: incrustades al fitxer final, o pujades per l'organitzador en aquest navegador
 let BAKED={};try{BAKED=JSON.parse($("#assets").textContent||"{}")}catch(e){}
-let st=Object.assign({word:"BONANITGRETA",guests:[{n:"",c:"gumball"}],base:/^https?:/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.href.split("#")[0]:"",bg:"",av:{}},LS.get("org-greta2",{}));
+let st=Object.assign({word:"BONANITGRETA",guests:[{n:"",c:"gumball"}],base:"https://moisesruiz.github.io/festa-greta/"||/^https?:/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.href.split("#")[0]:"",bg:"",av:{}},LS.get("org-greta2",{}));
 const save=()=>{if(!LS.set("org-greta2",st))$("#dlMsg").textContent="Les imatges són massa grans per desar-les en aquest navegador; fes-les més petites."};
 const isOrg=()=>location.hash==="#organitzador";
 const bgImg=()=>BAKED.bg||(isOrg()?st.bg:"")||"";
