@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Festa de pijames de la Greta</title>
+<meta name="claude:search" content="Invitació interactiva per a una festa d'aniversari i de pijames. Cada convidat obre un sobre, rebenta globus en un minijoc, descobreix el seu personatge en una caixa sorpresa i veu la data, el compte enrere, la seva lletra secreta per a la gimcana i què ha de portar. Té un panell d'organitzador per generar enllaços únics i pujar imatges. Estil nocturn festiu amb confeti, globus i estrelles.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Estàs convidat/da a l'aniversari de la Greta!">
+<meta property="og:description" content="Festa de pijames · Dissabte 9 i diumenge 10 de gener · A partir de les 16:00 · Obre la teva invitació secreta">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14185a;--ink:#fff;--soft:#d3d6ff;--acc:#ffd23f;--hot:#ff5da2;--mint:#5ee6c4;--card:#fff;--cink:#1b1d3a;--line:#e5e7f5}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0e3d}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1200px 700px at 80% -10%,#4a2fb0 0,transparent 60%),linear-gradient(180deg,#1a1f74,#0b0e3d);background-attachment:fixed}
+body.hasbg{background:linear-gradient(rgba(11,14,61,.55),rgba(11,14,61,.75)),var(--bgimg) center/cover fixed}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+#sky,#floaters{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.fl{position:absolute;bottom:-90px;width:42px;height:52px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;opacity:.35;animation:rise linear infinite}
+.fl:after{content:"";position:absolute;left:50%;top:100%;width:1px;height:40px;background:rgba(255,255,255,.5)}
+@keyframes rise{to{transform:translateY(-120vh) rotate(8deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:28px 16px 70px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.big{background:var(--acc);color:#2a1d00;box-shadow:0 6px 0 #c99a00;font-size:21px;padding:14px 30px;animation:pulse 1.6s ease-in-out infinite}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.plain{animation:none}
+.hide{display:none!important}
+.screen{min-height:86vh;display:grid;place-items:center;align-content:center;text-align:center;gap:22px}
+.lead{font-size:18px;color:var(--soft);margin:0}
+.lead b{display:block;font:700 clamp(36px,9vw,56px) Fredoka;color:#fff;margin-top:4px}
+
+/* sobre */
+.envelope{position:relative;width:min(340px,84vw);aspect-ratio:3/2;background:var(--hot);border-radius:16px;box-shadow:0 22px 40px rgba(0,0,0,.4);cursor:pointer;animation:bob 2.2s ease-in-out infinite}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.5%,#e84a8f 50%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.5%,#e84a8f 50%) right/50% 100% no-repeat;border-radius:16px}
+.flap{position:absolute;inset:0 0 auto;height:60%;background:#ff7bb5;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;border-radius:16px 16px 0 0;z-index:1}
+.seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:700 32px Fredoka;color:#2a1d00;z-index:2;box-shadow:0 4px 0 #c99a00;transition:transform .4s}
+.open .flap{transform:rotateX(180deg)}.open .seal{transform:translate(-50%,-50%) scale(0)}
+.open{animation:none}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+
+/* joc de globus */
+#game{position:fixed;inset:0;z-index:5;overflow:hidden;touch-action:manipulation}
+.hud{position:absolute;top:0;left:0;right:0;padding:18px 16px;text-align:center;z-index:3;pointer-events:none}
+.hud h2{font-size:clamp(26px,6vw,36px)}
+.meter{margin:12px auto 0;max-width:360px;height:22px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--hot));border-radius:99px;transition:width .3s}
+.count{font:700 20px Fredoka;margin-top:8px}
+.bal{position:absolute;bottom:-140px;width:78px;height:96px;border:0;padding:0;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;box-shadow:inset -10px -12px 0 rgba(0,0,0,.15),inset 10px 10px 0 rgba(255,255,255,.25);animation:up linear forwards;cursor:pointer;min-height:0}
+.bal:before{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:inherit;border-top:0}
+.bal:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:54px;background:rgba(255,255,255,.6)}
+@keyframes up{to{transform:translateY(calc(-100vh - 260px))}}
+.bal.pop{animation:popb .18s forwards}
+@keyframes popb{to{transform:scale(1.6);opacity:0}}
+
+/* caixa sorpresa */
+.gift{position:relative;width:180px;height:170px;cursor:pointer;animation:shake 1.4s ease-in-out infinite}
+.gift .box{position:absolute;bottom:0;left:10px;right:10px;height:120px;background:var(--hot);border-radius:10px}
+.gift .lid{position:absolute;top:20px;left:0;right:0;height:42px;background:#ff7bb5;border-radius:10px;transition:transform .6s cubic-bezier(.5,-0.5,.6,1.4)}
+.gift .rib{position:absolute;left:50%;transform:translateX(-50%);width:26px;background:var(--acc);top:20px;bottom:0}
+.gift .bow{position:absolute;left:50%;top:0;transform:translateX(-50%);font:700 40px Fredoka;color:var(--acc)}
+.gift.opened{animation:none}.gift.opened .lid,.gift.opened .bow{transform:translate(-30px,-120px) rotate(-30deg);opacity:0;transition:all .6s}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-4deg)}}
+.revealed{display:grid;gap:12px;justify-items:center;animation:popin .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:scale(.2);opacity:0}}
+.revealed h2{font-size:clamp(40px,10vw,62px)}
+
+/* avatar */
+.av{width:clamp(140px,36vw,180px);aspect-ratio:1;border-radius:50%;background:#14185a;border:6px solid #fff;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.av svg{animation:wob 3.5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wob{50%{transform:rotate(-4deg) translateY(-3px)}}
+.mini{width:38px;height:38px;border-radius:50%;background:#14185a;overflow:hidden;flex:none;display:inline-block}
+.mini svg,.mini img{width:100%;height:100%;display:block;object-fit:cover}
+
+/* invitació */
+#inv{display:grid;gap:18px}
+.hero{text-align:center;padding:6px 0}
+.kick{color:var(--acc);font:600 20px Fredoka}
+.title{font-size:clamp(40px,10vw,60px);margin:8px 0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em}
+.title span{display:inline-block;white-space:nowrap}
+.title i{font-style:normal;display:inline-block;animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,20%,100%{transform:none}10%{transform:translateY(-12px)}}
+.sub{color:var(--soft);margin:0;font-size:18px}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:440px;margin:6px auto 0}
+.cd div{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 4px}
+.cd b{display:block;font:700 clamp(28px,7vw,38px) Fredoka;color:var(--acc)}
+.cd small{font-weight:800;color:var(--soft);font-size:13px}
+.char{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border-radius:26px;padding:22px;color:#fff;box-shadow:0 14px 0 rgba(0,0,0,.2);position:relative;overflow:hidden}
+.char:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle at 85% 80%,rgba(255,255,255,.3) 0 9px,transparent 10px),radial-gradient(circle at 70% 15%,rgba(255,255,255,.25) 0 5px,transparent 6px);pointer-events:none}
+.char small{font-weight:800;opacity:.85}
+.char h2{font-size:clamp(34px,8vw,46px);margin:2px 0 6px}
+.char p{margin:0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.tile{background:var(--card);color:var(--cink);border-radius:20px;padding:16px;transition:transform .2s}
+.tile:hover{transform:rotate(-1.5deg) scale(1.02)}
+.tile .l{font-weight:800;color:#6b6fa0;font-size:14px}
+.tile .v{font:600 22px/1.2 Fredoka;margin-top:4px}
+.tile .s{font-size:15px;margin-top:2px;font-weight:700}
+.mission{background:var(--acc);color:#2a1d00;border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.mission h3{font-size:28px;margin-bottom:6px}
+.mission p{margin:0 0 6px;font-weight:700}
+.team{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-weight:800}
+.flip{width:110px;height:130px;perspective:600px;cursor:pointer;justify-self:center;background:none;padding:0;min-height:0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.flip .f{background:#2a1d00;color:var(--acc);font:700 16px/1.2 Fredoka;padding:10px}
+.flip .b{background:#2a1d00;color:var(--acc);font:700 72px Fredoka;transform:rotateY(180deg)}
+.bag{background:var(--card);color:var(--cink);border-radius:26px;padding:22px}
+.bag h3{font-size:28px;margin-bottom:6px}
+.prog{height:14px;border-radius:99px;background:#eceeff;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#2fbf61);transition:width .4s}
+.bag ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 16px}
+.bag li{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer;padding:8px 6px;border-radius:12px;min-height:44px}
+.bag li:hover{background:#f5f6ff}
+.bag li .box{flex:none;width:26px;height:26px;border-radius:8px;border:3px solid #b9bce0;display:grid;place-items:center;color:#fff;font-size:15px;transition:transform .2s}
+.bag li.done .box{background:#2fbf61;border-color:#2fbf61;transform:scale(1.15) rotate(-8deg)}
+.bag li.done span:last-child{text-decoration:line-through;opacity:.55}
+.bag .ok{font:600 20px Fredoka;color:#2fbf61;text-align:center;margin:12px 0 0}
+.bag .note{margin:12px 0 0;font-size:15px;color:#555a85;font-weight:700}
+.sched{background:rgba(255,255,255,.1);border-radius:22px;padding:20px}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.15)}
+.row b{color:var(--acc);font-family:Fredoka}
+.rsvp{text-align:center;background:var(--hot);border-radius:22px;padding:18px;font-weight:800;font-size:17px}
+.rsvp b{font:700 24px Fredoka;display:block}
+.again{background:none;color:var(--soft);text-decoration:underline;font:700 15px Nunito;justify-self:center;animation:none}
+
+/* organitzador */
+#org{display:grid;gap:16px}
+.panel{background:var(--card);color:var(--cink);border-radius:22px;padding:22px 20px;box-shadow:0 12px 0 rgba(0,0,0,.18)}
+.panel h2{font-size:clamp(24px,5vw,30px);margin-bottom:8px}
+#org label,.lab{font-weight:800;font-size:14px;color:#555a85;display:block;margin-bottom:4px}
+#org input:not([type=file]),#org select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--cink)}
+.guest{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.guest .mini{margin-bottom:3px}
+.x{background:#ffe0e6;color:#c0284a;padding:8px 14px}
+.sbtn{background:#ececff;color:var(--cink);font-size:16px;padding:8px 14px}
+.pbtn{background:var(--hot);color:#fff;font-size:17px}
+.uprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.uprow .nm{flex:1 1 140px;font-weight:800}
+.bgprev{width:100%;aspect-ratio:16/7;border-radius:14px;background:#14185a center/cover;margin:8px 0;display:grid;place-items:center;color:#fff;font-weight:800}
+.link{border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.link .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.link code{font-size:13px;color:#555a85;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{padding:2px 10px;border-radius:99px;color:#fff;font-weight:800;font-size:14px}
+.hint{font-size:14px;color:#555a85;margin:6px 0 0;font-weight:600}
+.warn{background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700}
+.msg{font-weight:800;color:#2f8f4f}
+.steps{margin:0;padding-left:20px;font-weight:700}
+.steps li{margin:4px 0}
+.hidefile{position:absolute;width:1px;height:1px;opacity:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){.guest{grid-template-columns:auto minmax(0,1fr)}.guest select,.guest .x{grid-column:1/-1}.mission{grid-template-columns:minmax(0,1fr)}.char{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}}
+</style>
+</head>
+<body>
+<script type="application/json" id="assets">{}</script>
+<div id="sky"></div><div id="floaters"></div><canvas id="fx"></canvas>
+<main>
+
+<section id="home" class="screen hide">
+  <h1 style="font-size:clamp(38px,9vw,56px)">La festa de pijames de la Greta</h1>
+  <p class="lead">Per veure la teva invitació, obre l'enllaç que t'han enviat per WhatsApp.</p>
+  <a href="#organitzador" style="color:var(--soft);font-weight:700">Sóc l'organitzador</a>
+</section>
+
+<section id="env" class="screen hide">
+  <p class="lead">Hi ha una invitació secreta per a<b id="envName">tu</b></p>
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Obre el sobre"><div class="flap"></div><div class="seal" id="seal">G</div></div>
+  <button class="big" id="openBtn">Obre el sobre!</button>
+</section>
+
+<section id="game" class="hide">
+  <div class="hud">
+    <h2 id="gTitle">Rebenta 9 globus!</h2>
+    <div class="meter"><i id="gBar"></i></div>
+    <div class="count" id="gCount">0 de 9</div>
+  </div>
+</section>
+
+<section id="gift" class="screen hide">
+  <p class="lead" id="giftLead">Molt bé! Dins d'aquesta caixa hi ha el teu personatge per a la festa…</p>
+  <div class="gift" id="giftBox" role="button" tabindex="0" aria-label="Obre la caixa"><div class="box"></div><div class="rib"></div><div class="lid"></div><div class="bow">✦</div></div>
+  <button class="big" id="giftBtn">Obre la caixa!</button>
+  <div id="reveal" class="revealed hide"></div>
+</section>
+
+<section id="inv" class="hide"></section>
+
+<section id="org" class="hide">
+  <div class="hero"><div class="kick">Panell de l'organitzador</div><h1 style="font-size:clamp(36px,8vw,52px);margin-top:6px">Invitacions de la Greta</h1></div>
+
+  <div class="panel">
+    <h2>1. Convidats</h2>
+    <div id="guests"></div>
+    <div class="btns" style="margin-top:12px"><button class="pbtn" id="add">+ Afegeix convidat</button></div>
+    <p class="hint">Els equips s'assignen sols, alternant: Equip Estrella i Equip Lluna.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Paraula secreta de la gimcana</h2>
+    <label for="word">Cada convidat rep una lletra, en ordre. A la prova final l'hauran de formar entre tots.</label>
+    <input id="word" maxlength="20" autocomplete="off">
+    <p class="hint" id="wordHint"></p>
+  </div>
+
+  <div class="panel">
+    <h2>3. Imatges</h2>
+    <span class="lab">Fons de les invitacions (el mateix per a tothom)</span>
+    <div class="bgprev" id="bgPrev">Fons per defecte</div>
+    <div class="btns">
+      <label class="sbtn" style="display:inline-grid;place-items:center;min-height:44px;border-radius:14px;cursor:pointer;font:600 16px Fredoka;color:var(--cink)">Puja un fons<input type="file" accept="image/*" id="bgFile" class="hidefile"></label>
+      <button class="x" id="bgDel">Treu el fons</button>
+    </div>
+    <p class="hint" style="margin-top:16px">Avatar de cada personatge. Si no en puges cap, surt el dibuix de la festa.</p>
+    <div id="avList"></div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Desa i publica</h2>
+    <p class="hint" style="margin-top:0">Les imatges s'han d'incrustar a la pàgina perquè les vegin els convidats.</p>
+    <ol class="steps">
+      <li>Escriu l'adreça on penjaràs la invitació (la necessita la previsualització del WhatsApp).</li>
+      <li>Prem <b>Descarrega la invitació final</b>: es desa un fitxer index.html amb les imatges a dins.</li>
+      <li>Penja aquest index.html i la imatge og.png a la mateixa carpeta del teu web.</li>
+    </ol>
+    <label for="base" style="margin-top:12px">Adreça on penjaràs la invitació</label>
+    <input id="base" autocomplete="off" placeholder="https://el-teu-usuari.github.io/festa-greta/">
+    <div class="btns" style="margin-top:12px"><button class="pbtn" id="dl">Descarrega la invitació final</button><span class="msg" id="dlMsg"></span></div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Enllaços per enviar</h2>
+    <div style="display:grid;gap:10px" id="links"></div>
+  </div>
+</section>
+
+</main>
+<script>
+{
+const SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+const EVENT={
+  girl:"Greta",turns:9,
+  when:new Date(2027,0,9,16,0),
+  date:"Dissabte 9 de gener",start:"16:00",
+  pickup:"Diumenge 10 de gener al matí",
+  place:"Camí del Molí, 4",town:"Sant Feliu de Codines",
+  rsvp:"Confirmeu l'assistència responent al mateix WhatsApp on heu rebut la invitació.",
+  showSchedule:false,
+  schedule:[["16:00","Arribada i benvinguda"],["16:30","Gran gimcana"],["18:30","Pijames posats!"],["19:30","Sopar de pizza"],["20:30","Pastís i espelmes"],["21:00","Pel·li"],["22:30","A dormir (o a intentar-ho)"],["09:30","Esmorzar i recollida"]],
+  bag:["Sac de dormir o màrfega","Coixí","Pijama i sabatilles","Raspall i pasta de dents","Roba d'abric per a la gimcana (jaqueta, gorro i guants)","Muda per a l'endemà","Una llanterna petita","El teu peluix per dormir"]
+};
+const CH=[
+ ["gumball","Gumball","#2f9bea","El gat blau més enginyós d'Elmore. Sempre té un pla… que gairebé mai surt com esperava!"],
+ ["darwin","Darwin","#ff8a1f","El peix amb potes més bo i fidel del món. Millor amic i germà inseparable."],
+ ["anais","Anais","#f278b0","La conilleta més llesta de la família. Ho sap tot i sempre troba la solució."],
+ ["nicole","Nicole","#3b6fd8","La mare de la família: superforta, superràpida i amb molt de caràcter."],
+ ["richard","Richard","#e98ab4","El pare més dormilega i golafre. Expert mundial en sofà i pizza."],
+ ["penny","Penny","#e6a817","Valenta, dolça i amb una closca que amaga molta màgia."],
+ ["tobias","Tobias","#e74c3c","Presumit i esportista… o això és el que es pensa ell!"],
+ ["bananajoe","Banana Joe","#e0b800","El rei dels acudits. On hi ha riures, hi ha Banana Joe."],
+ ["carrie","Carrie","#7a63e6","Una fantasma amb un humor molt seu… i una gran amiga."],
+ ["masami","Masami","#4fb0d9","Un núvol amb molta personalitat (i una mica de tempesta)."],
+ ["bobert","Bobert","#7d8a99","Un robot lògic que vol entendre com funcionen els humans."],
+ ["alan","Alan","#ef5a5a","El globus més amable i positiu de tota l'escola."],
+ ["leslie","Leslie","#c868b8","Una flor tranquil·la que adora la natura i la música."],
+ ["teri","Teri","#8f8f8f","Una ossa de paper molt delicada. Compte amb les gotes de pluja!"],
+ ["tina","Tina","#2fa85a","La dinosaure més gran de l'escola. Fa por… fins que la coneixes."],
+ ["sarah","Sarah","#e891b5","Un gelat ple d'imaginació que escriu històries fantàstiques."],
+ ["ocho","Ocho","#8e44ad","Un personatge pixelat que sembla sortit d'un videojoc."],
+ ["idaho","Idaho","#b07a3c","Una patata de pagès bona persona i molt treballadora."],
+ ["molly","Molly","#d35c8f","Una amiga dolça i somiadora que sempre somriu."],
+ ["hector","Hector","#5f6f52","Un gegant enorme… amb un cor encara més gran."]
+];
+// avatar original: un "dormilega" rodó en pijama, del color del personatge
+function avatar(col,i){
+  const sh=(h,a)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(x+a)));return`rgb(${f(r)},${f(g)},${f(b)})`};
+  const dark=sh(col,-45),light=sh(col,55);
+  const caps=["#ffd23f","#ff5da2","#7fe0c8","#ffffff","#b9a2ff"];
+  const cap=caps[i%caps.length];
+  const eyes=i%3===0
+    ?`<path d="M74 98q8 7 16 0M110 98q8 7 16 0" stroke="#1b1d3a" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    :i%3===1
+    ?`<circle cx="82" cy="98" r="8" fill="#1b1d3a"/><circle cx="118" cy="98" r="8" fill="#1b1d3a"/><circle cx="85" cy="95" r="3" fill="#fff"/><circle cx="121" cy="95" r="3" fill="#fff"/>`
+    :`<circle cx="82" cy="98" r="8" fill="#1b1d3a"/><path d="M110 98q8 7 16 0" stroke="#1b1d3a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="85" cy="95" r="3" fill="#fff"/>`;
+  const mouth=i%2?`<path d="M90 118q10 10 20 0" stroke="#1b1d3a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`:`<ellipse cx="100" cy="120" rx="7" ry="9" fill="#1b1d3a"/><ellipse cx="100" cy="124" rx="4" ry="4" fill="#ff7a8a"/>`;
+  const items=[
+    `<path d="M150 128l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#ffd23f" stroke="#c99a00" stroke-width="2"/>`,
+    `<rect x="138" y="130" width="40" height="28" rx="10" fill="#fff" stroke="#d6d8f0" stroke-width="3"/><path d="M146 144h24" stroke="#d6d8f0" stroke-width="3"/>`,
+    `<rect x="142" y="132" width="26" height="28" rx="5" fill="#fff"/><path d="M168 138q10 2 0 14" stroke="#fff" stroke-width="5" fill="none"/><path d="M148 126q3-6 0-10M158 126q3-6 0-10" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
+    `<path d="M168 124a18 18 0 1 0 6 30a14 14 0 1 1-6-30z" fill="#fff3b0"/>`,
+    `<rect x="148" y="118" width="12" height="38" rx="4" fill="#fff"/><path d="M154 118q-7-10 0-18q7 8 0 18z" fill="#ffb21f"/>`
+  ];
+  const item=items[i%items.length];
+  const stripes=i%2?`<path d="M62 74q38-60 76 0" stroke="${dark}" stroke-width="7" fill="none" opacity=".35"/>`:"";
+  return `<svg viewBox="-14 -22 228 228" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="30" cy="40" r="2.5" fill="#fff" opacity=".7"/><circle cx="170" cy="30" r="2" fill="#fff" opacity=".6"/><circle cx="20" cy="120" r="2" fill="#fff" opacity=".5"/>
+    <ellipse cx="100" cy="186" rx="62" ry="10" fill="#000" opacity=".25"/>
+    <path d="M40 120q0-62 60-62t60 62q0 66-60 66t-60-66z" fill="${col}"/>
+    <path d="M52 150q48 30 96 0q-4 36-48 36t-48-36z" fill="${dark}" opacity=".35"/>
+    <path d="M48 150h104M50 164h100" stroke="${light}" stroke-width="4" opacity=".5"/>
+    <ellipse cx="78" cy="88" rx="14" ry="10" fill="${light}" opacity=".45"/>
+    ${eyes}
+    <ellipse cx="68" cy="114" rx="9" ry="6" fill="#ff7a8a" opacity=".6"/><ellipse cx="132" cy="114" rx="9" ry="6" fill="#ff7a8a" opacity=".6"/>
+    ${mouth}
+    <path d="M52 78q48-34 96 0q-10-38-46-46q-20-14-34-30q-10 30 -16 76z" fill="${cap}"/>
+    ${stripes}
+    <path d="M50 76q50-22 100 0" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="6" r="11" fill="#fff"/>
+    <path d="M44 140q-14 8-10 22" stroke="${col}" stroke-width="13" fill="none" stroke-linecap="round"/>
+    ${item}
+    <path d="M150 140q10 -2 6 -14" stroke="${col}" stroke-width="13" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+const TEAMS=[["Equip Estrella","#e6a817"],["Equip Lluna","#3b6fd8"]];
+const COLS=["#ff5da2","#ffd23f","#5ee6c4","#7aa7ff","#ff8a1f","#b98cff","#ff6b6b"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chOf=id=>CH.find(c=>c[0]===id)||CH[0];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// imatges: incrustades al fitxer final, o pujades per l'organitzador en aquest navegador
+let BAKED={};try{BAKED=JSON.parse($("#assets").textContent||"{}")}catch(e){}
+let st=Object.assign({word:"BONANITGRETA",guests:[{n:"",c:"gumball"}],base:/^https?:/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.href.split("#")[0]:"",bg:"",av:{}},LS.get("org-greta2",{}));
+const save=()=>{if(!LS.set("org-greta2",st))$("#dlMsg").textContent="Les imatges són massa grans per desar-les en aquest navegador; fes-les més petites."};
+const isOrg=()=>location.hash==="#organitzador";
+const bgImg=()=>BAKED.bg||(isOrg()?st.bg:"")||"";
+const avImg=id=>(BAKED.av&&BAKED.av[id])||(st.av&&st.av[id])||"";
+const avHtml=(c)=>{const im=avImg(c[0]);return im?`<img src="${esc(im)}" alt="">`:avatar(c[2],CH.indexOf(c))};
+function applyBg(){const b=bgImg()||(BAKED.bg?BAKED.bg:"")||st.bg;document.body.classList.toggle("hasbg",!!b);if(b)document.body.style.setProperty("--bgimg",`url("${b}")`)}
+
+// enllaç: #g + hex(UTF-8 de "nom|personatge|lletra|equip")
+const enc=o=>"g"+[...new TextEncoder().encode([o.n,o.c,o.l,o.t].join("|"))].map(b=>b.toString(16).padStart(2,"0")).join("");
+function dec(h){try{if(!/^g[0-9a-f]+$/.test(h)||h.length%2!==1)return null;const [n,c,l,t]=new TextDecoder().decode(new Uint8Array(h.slice(1).match(/../g).map(x=>parseInt(x,16)))).split("|");return n?{n,c,l:l||"",t:+t||0}:null}catch(e){return null}}
+
+// decorat
+$("#sky").innerHTML=Array.from({length:70},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`).join("");
+$("#floaters").innerHTML=reduced?"":Array.from({length:9},(_,i)=>`<i class="fl" style="left:${(i*11+Math.random()*6).toFixed(1)}%;background:${COLS[i%COLS.length]};animation-duration:${14+Math.random()*10}s;animation-delay:-${(Math.random()*20).toFixed(1)}s"></i>`).join("");
+
+// confeti
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],run=false;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener("resize",size);
+function burst(x,y,n=60,spread=1){
+  if(reduced)return;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(2+Math.random()*6)*spread;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:4+Math.random()*5,c:COLS[i%COLS.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:90+Math.random()*50,sq:Math.random()<.5})}
+  if(!run){run=true;requestAnimationFrame(tick)}
+}
+function rain(n=140){for(let i=0;i<n;i++)setTimeout(()=>burst(Math.random()*innerWidth,-10,1,.4),i*12)}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+20);
+  for(const p of parts){p.vy+=.15;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;if(p.sq)cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);else{cx.beginPath();cx.arc(0,0,p.r/1.6,0,7);cx.fill()}cx.restore()}
+  if(parts.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,innerWidth,innerHeight)}
+}
+const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+
+function show(id){for(const s of ["#home","#env","#game","#gift","#inv","#org"])$(s).classList.toggle("hide",s!==id);scrollTo(0,0)}
+
+// ---------- convidat ----------
+let G=null;
+function startGuest(g){
+  G=g;applyBg();
+  $("#envName").textContent=g.n;
+  $("#seal").textContent=(g.n[0]||"G").toUpperCase();
+  $("#envelope").classList.remove("open");
+  if(LS.get("done-"+location.hash,false)){renderInv();show("#inv");return}
+  show("#env");
+}
+function openEnv(){
+  const e=$("#envelope");if(e.classList.contains("open"))return;
+  e.classList.add("open");burst(...centerOf(e),80);
+  setTimeout(startGame,800);
+}
+$("#envelope").addEventListener("click",openEnv);
+$("#envelope").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnv()}});
+$("#openBtn").addEventListener("click",openEnv);
+
+// joc: rebentar 9 globus
+const NEED=9;let popped=0,spawner=null;
+function startGame(){
+  popped=0;upd();show("#game");
+  [...document.querySelectorAll("#game .bal")].forEach(b=>b.remove());
+  clearInterval(spawner);
+  spawn();spawner=setInterval(spawn,reduced?1400:650);
+}
+function spawn(){
+  const g=$("#game");if(g.classList.contains("hide")){clearInterval(spawner);return}
+  const b=document.createElement("button");
+  b.className="bal";b.setAttribute("aria-label","Globus");
+  const c=COLS[Math.floor(Math.random()*COLS.length)];
+  b.style.background=c;b.style.borderBottomColor=c;b.style.color=c;
+  b.style.left=(4+Math.random()*80)+"%";
+  b.style.animationDuration=(reduced?9:4.5+Math.random()*2.5)+"s";
+  b.addEventListener("animationend",ev=>{if(ev.animationName==="up")b.remove()});
+  b.addEventListener("pointerdown",()=>pop(b,c));
+  b.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" ")pop(b,c)});
+  g.appendChild(b);
+}
+function pop(b,c){
+  if(b.classList.contains("pop"))return;
+  const [x,y]=centerOf(b);b.classList.add("pop");setTimeout(()=>b.remove(),200);
+  burst(x,y,26,.8);popped++;upd();
+  if(popped>=NEED){clearInterval(spawner);$("#gTitle").textContent="Genial!";rain(80);setTimeout(()=>{[...document.querySelectorAll("#game .bal")].forEach(x=>x.remove());showGift()},1100)}
+}
+const MSGS=["Rebenta 9 globus!","Molt bé!","Endavant!","Quina punteria!","Ja gairebé hi ets!","Un altre!","Increïble!","Només en falten dos!","L'últim!"];
+function upd(){$("#gBar").style.width=(popped/NEED*100)+"%";$("#gCount").textContent=`${popped} de ${NEED}`;$("#gTitle").textContent=MSGS[Math.min(popped,MSGS.length-1)]}
+
+// caixa sorpresa
+function showGift(){
+  const gb=$("#giftBox");gb.classList.remove("opened");$("#reveal").classList.add("hide");$("#giftBtn").classList.remove("hide");$("#giftLead").classList.remove("hide");
+  show("#gift");
+}
+function openGift(){
+  const gb=$("#giftBox");if(gb.classList.contains("opened"))return;
+  gb.classList.add("opened");burst(...centerOf(gb),120,1.2);
+  const c=chOf(G.c);
+  setTimeout(()=>{
+    gb.parentNode&&(gb.style.display="none");$("#giftBtn").classList.add("hide");$("#giftLead").classList.add("hide");
+    const r=$("#reveal");
+    r.innerHTML=`<p class="lead" style="margin:0">El teu personatge és…</p><div class="av" style="border-color:${c[2]}">${avHtml(c)}</div><h2 style="color:${c[2]};text-shadow:0 3px 0 rgba(0,0,0,.35)">${esc(c[1])}!</h2><p class="lead" style="max-width:440px">${esc(c[3])}</p><button class="big" id="toInv">Veure la meva invitació</button>`;
+    r.classList.remove("hide");rain(160);
+    $("#toInv").addEventListener("click",()=>{LS.set("done-"+location.hash,true);renderInv();show("#inv");rain(120)});
+  },650);
+}
+$("#giftBox").addEventListener("click",openGift);
+$("#giftBox").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGift()}});
+$("#giftBtn").addEventListener("click",openGift);
+
+// invitació
+let cdTimer=null;
+function renderInv(){
+  const g=G,c=chOf(g.c),tm=TEAMS[g.t%2];
+  $("#giftBox").style.display="";
+  const checked=LS.get("bag-"+location.hash,[]);
+  const t=(w,d=0)=>`<span>${[...w].map((ch,i)=>`<i style="animation-delay:${((d+i)*.08).toFixed(2)}s">${esc(ch)}</i>`).join("")}</span>`;
+  const words=`La festa de pijames de la ${EVENT.girl}`.split(" ");let k=0;
+  $("#inv").innerHTML=`
+  <div class="hero">
+    <div class="kick">Hola, ${esc(g.n)}! Estàs convidat/da a…</div>
+    <h1 class="title">${words.map(w=>{const h=t(w,k);k+=w.length;return h}).join("")}</h1>
+    <p class="sub">Fa ${EVENT.turns} anys i ho celebrem amb una nit de pijames, pizza i pel·li!</p>
+    <div class="cd" id="cd" aria-label="Compte enrere"></div>
+  </div>
+  <div class="char" style="background:${c[2]}">
+    <div class="av">${avHtml(c)}</div>
+    <div>
+      <small>El teu personatge per a la festa</small>
+      <h2>${esc(c[1])}</h2>
+      <p>${esc(c[3])}</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="tile"><div class="l">Quan</div><div class="v">${esc(EVENT.date)}</div><div class="s">A partir de les ${esc(EVENT.start)}</div></div>
+    <div class="tile"><div class="l">On</div><div class="v">${esc(EVENT.place)}</div><div class="s">${esc(EVENT.town)}</div></div>
+    <div class="tile"><div class="l">Tornada a casa</div><div class="v">${esc(EVENT.pickup)}</div><div class="s">Hi dormim!</div></div>
+  </div>
+  <div class="mission">
+    <div>
+      <h3>Missió secreta</h3>
+      <p>Toca la targeta per descobrir la teva lletra secreta. Aprèn-te-la i no la diguis a ningú!</p>
+      <p>A la gimcana l'hauràs d'ajuntar amb les lletres dels altres per descobrir la paraula que obre el tresor.</p>
+      <p>Jugaràs amb l'<span class="team" style="background:${tm[1]}">${esc(tm[0])}</span></p>
+      <p>Repte extra: porta alguna cosa del color del teu personatge (mitjons, gorra, cinta…) i el teu equip guanyarà punts!</p>
+    </div>
+    ${g.l?`<button class="flip" id="flip" aria-label="Mostra la lletra secreta"><div class="in"><div class="f">Toca'm!</div><div class="b">${esc(g.l)}</div></div></button>`:""}
+  </div>
+  <div class="bag">
+    <h3>Què has de portar a la bossa</h3>
+    <div class="prog"><i id="prog"></i></div>
+    <ul id="bag">${EVENT.bag.map((b,i)=>`<li data-i="${i}" class="${checked.includes(i)?"done":""}" tabindex="0" role="checkbox" aria-checked="${checked.includes(i)}"><span class="box">✓</span><span>${esc(b)}</span></li>`).join("")}</ul>
+    <p class="ok hide" id="bagOk">Bossa a punt! Ja estàs preparat/da per a la festa.</p>
+    <p class="note">Toca cada cosa quan la tinguis a la bossa. Si tens alguna al·lèrgia o necessites alguna cosa especial, digues-ho als pares de la ${esc(EVENT.girl)}.</p>
+  </div>
+  ${EVENT.showSchedule?`<div class="sched"><h3 style="margin-bottom:8px">Què farem</h3>${EVENT.schedule.map(r=>`<div class="row"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}</div>`:""}
+  <div class="rsvp"><b>Vens?</b>${esc(EVENT.rsvp)}</div>
+  <button class="again" id="again">Torna a jugar als globus</button>`;
+  const fl=$("#flip");if(fl)fl.addEventListener("click",()=>{fl.classList.toggle("on");if(fl.classList.contains("on"))burst(...centerOf(fl),50)});
+  const bag=$("#bag");
+  const prog=(cel)=>{const n=bag.querySelectorAll("li.done").length,all=EVENT.bag.length;$("#prog").style.width=(n/all*100)+"%";$("#bagOk").classList.toggle("hide",n<all);if(cel&&n===all)rain(120)};
+  const tog=li=>{li.classList.toggle("done");li.setAttribute("aria-checked",li.classList.contains("done"));if(li.classList.contains("done"))burst(...centerOf(li.querySelector(".box")),14,.5);LS.set("bag-"+location.hash,[...bag.querySelectorAll("li.done")].map(x=>+x.dataset.i));prog(true)};
+  bag.addEventListener("click",e=>{const li=e.target.closest("li");if(li)tog(li)});
+  bag.addEventListener("keydown",e=>{const li=e.target.closest("li");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tog(li)}});
+  prog(false);
+  $("#again").addEventListener("click",()=>{LS.set("done-"+location.hash,false);startGuest(G)});
+  clearInterval(cdTimer);const cd=()=>{const ms=EVENT.when-new Date(),el=$("#cd");if(!el)return;if(ms<=0){el.innerHTML=`<div style="grid-column:1/-1"><b>Avui és el dia!</b></div>`;return}const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;el.innerHTML=[[d,"dies"],[h,"hores"],[m,"minuts"],[s,"segons"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")};cd();cdTimer=setInterval(cd,1000);
+}
+
+// ---------- organitzador ----------
+const letters=()=>[...st.word.toUpperCase().replace(/[^A-ZÀ-ÚÇ0-9]/g,"")];
+function resize(file,max,cb){
+  const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/webp",.82);if(!u.startsWith("data:image/webp"))u=c.toDataURL("image/jpeg",.85);cb(u)};im.src=fr.result};
+  fr.readAsDataURL(file);
+}
+function renderOrg(){
+  applyBg();
+  $("#word").value=st.word;$("#base").value=st.base;
+  $("#guests").innerHTML=st.guests.map((g,i)=>{const c=chOf(g.c);return`<div class="guest" data-i="${i}">
+    <span class="mini">${avHtml(c)}</span>
+    <div><label for="n${i}">Nom</label><input id="n${i}" data-k="n" value="${esc(g.n)}" placeholder="Nom del convidat" autocomplete="off"></div>
+    <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}</select></div>
+    <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button></div>`}).join("");
+  renderImgs();renderLinks();
+}
+function renderImgs(){
+  const bp=$("#bgPrev"),b=BAKED.bg||st.bg;
+  bp.style.backgroundImage=b?`url("${b}")`:"";bp.textContent=b?"":"Fons per defecte";
+  const used=[...new Set(st.guests.map(g=>g.c))];
+  $("#avList").innerHTML=used.map(id=>{const c=chOf(id);return`<div class="uprow"><span class="mini" style="width:54px;height:54px">${avHtml(c)}</span><span class="nm">${esc(c[1])}</span>
+    <label class="sbtn" style="display:inline-grid;place-items:center;min-height:44px;border-radius:14px;cursor:pointer;font:600 16px Fredoka">Puja avatar<input type="file" accept="image/*" class="hidefile" data-av="${id}"></label>
+    ${avImg(id)?`<button class="x" data-avdel="${id}">Treu</button>`:""}</div>`}).join("");
+}
+function renderLinks(){
+  const L=letters(),gs=st.guests.filter(g=>g.n.trim());
+  const used=gs.map(g=>g.c),dup=used.filter((c,i)=>used.indexOf(c)!==i);
+  $("#wordHint").textContent=L.length?`${L.length} lletres per a ${gs.length} convidats. `+(gs.length>L.length?"Hi ha més convidats que lletres: es repetiran en ordre.":gs.length<L.length?`Sobren ${L.length-gs.length} lletres: les pot portar la Greta.`:"Perfecte: una lletra per convidat."):"Escriu una paraula.";
+  const base=st.base.split("#")[0].trim();let k=0;
+  $("#links").innerHTML=(!base?`<div class="warn">Escriu l'adreça on has penjat la invitació per obtenir els enllaços.</div>`:"")+(dup.length?`<div class="warn">Personatges repetits: ${esc([...new Set(dup)].map(d=>chOf(d)[1]).join(", "))}.</div>`:"")+
+  st.guests.map(g=>{
+    if(!g.n.trim())return"";
+    const i=k++,c=chOf(g.c),tm=TEAMS[i%2],l=L.length?L[i%L.length]:"";
+    const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2}),url=(base||"")+h;
+    const msg=`Hola! ${g.n.trim()}, estàs convidat/da a la festa de pijames de la ${EVENT.girl}! 🎉 Obre la teva invitació secreta aquí: ${url}`;
+    return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span></span></div>
+    ${base?`<code>${esc(url)}</code>`:""}
+    <div class="btns">${base?`<button class="sbtn" data-copy="${esc(msg)}">Copia missatge WhatsApp</button><button class="sbtn" data-copy="${esc(url)}">Copia l'enllaç</button>`:""}<a href="${esc(h)}" data-try="${esc(h)}" style="font-weight:800;color:#3b3fb0">Prova-la aquí</a></div></div>`;
+  }).join("");
+}
+$("#word").addEventListener("input",e=>{st.word=e.target.value;save();renderLinks()});
+$("#base").addEventListener("input",e=>{st.base=e.target.value.trim();save();renderLinks()});
+$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
+$("#guests").addEventListener("change",e=>{if(e.target.dataset.k==="c")renderOrg()});
+$("#guests").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;st.guests.splice(+d,1);if(!st.guests.length)st.guests.push({n:"",c:"gumball"});save();renderOrg()});
+$("#add").addEventListener("click",()=>{const used=st.guests.map(g=>g.c);const free=CH.find(c=>!used.includes(c[0]));st.guests.push({n:"",c:(free||CH[0])[0]});save();renderOrg();const ins=document.querySelectorAll("#guests input");ins[ins.length-1]?.focus()});
+$("#bgFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;resize(f,1400,u=>{st.bg=u;BAKED.bg="";save();renderImgs();applyBg()})});
+$("#bgDel").addEventListener("click",()=>{st.bg="";BAKED.bg="";save();renderImgs();applyBg()});
+$("#avList").addEventListener("change",e=>{const id=e.target.dataset.av,f=e.target.files&&e.target.files[0];if(!id||!f)return;resize(f,360,u=>{st.av=st.av||{};st.av[id]=u;if(BAKED.av)delete BAKED.av[id];save();renderOrg()})});
+$("#avList").addEventListener("click",e=>{const id=e.target.dataset.avdel;if(!id)return;if(st.av)delete st.av[id];if(BAKED.av)delete BAKED.av[id];save();renderOrg()});
+$("#links").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-copy]");if(!b)return;const t=b.textContent;
+  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copiat!";burst(...centerOf(b),20,.5)}catch(err){b.textContent="No s'ha pogut copiar"}
+  setTimeout(()=>b.textContent=t,1500);
+});
+$("#dl").addEventListener("click",()=>{
+  const av=Object.assign({},BAKED.av||{},st.av||{});const assets={bg:st.bg||BAKED.bg||"",av};
+  const json=JSON.stringify(assets).replace(/</g,"\\u003c");
+  const base=st.base.split("#")[0].trim();
+  if(!/^https?:\/\//.test(base)){$("#dlMsg").textContent="Primer escriu l'adreça on penjaràs la invitació.";$("#base").focus();return}
+  let ogu="";try{ogu=new URL("og.png",base).href}catch(e){}
+  const out=SRC.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${esc(ogu)}">`).replace(/<script type="application\/json" id="assets">[\s\S]*?<\/script>/,()=>`<script type="application/json" id="assets">${json}<\/script>`);
+  (async()=>{
+    let dlc=null;try{if(window.claude&&window.claude.use)dlc=await window.claude.use("downloads")}catch(e){}
+    if(dlc){try{await dlc.save({filename:"index.html",data:new Blob([out],{type:"text/html"})});$("#dlMsg").textContent="Fet! Recorda penjar també la imatge og.png.";}catch(e){$("#dlMsg").textContent="No s'ha desat el fitxer."}return}
+    try{
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();
+      $("#dlMsg").textContent="Fet! Recorda penjar també la imatge og.png.";
+    }catch(err){$("#dlMsg").textContent="Aquí no es pot descarregar: obre el fitxer des del teu ordinador."}
+  })();
+});
+
+// ---------- rutes ----------
+function route(){
+  const h=location.hash.slice(1);
+  if(h==="organitzador"){renderOrg();show("#org");return}
+  const g=dec(h);
+  if(g){startGuest(g);return}
+  applyBg();show("#home");
+}
+addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
