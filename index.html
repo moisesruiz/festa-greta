@@ -135,7 +135,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.15)}
 .row b{color:var(--acc);font-family:Fredoka}
 .rsvp{text-align:center;background:var(--hot);border-radius:22px;padding:18px;font-weight:800;font-size:17px}
-.rsvp b{font:700 24px Fredoka;display:block}
+.rsvp b{font:700 26px Fredoka;display:block;margin-bottom:6px}
+.rsvp .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.rsvp .yes{background:var(--acc);color:#2a1d00;box-shadow:0 5px 0 #c99a00;font-size:20px}
+.rsvp .no{background:rgba(255,255,255,.22);color:#fff;font-size:18px}
+.rsvp textarea{width:100%;max-width:460px;min-height:70px;border:0;border-radius:14px;padding:10px 12px;font:600 16px Nunito;color:var(--cink);margin-top:10px;resize:vertical}
+.rsvp .st{margin-top:10px;font-size:16px}
+.rsvp .done{font:700 22px Fredoka}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:13px;color:#555a85;border-top:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpis div{border-radius:14px;padding:10px;text-align:center;font-weight:800;color:#fff}
+.kpis b{display:block;font:700 30px Fredoka}
 .again{background:none;color:var(--soft);text-decoration:underline;font:700 15px Nunito;justify-self:center;animation:none}
 
 /* organitzador */
@@ -247,6 +259,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
     <h2>5. Enllaços per enviar</h2>
     <div style="display:grid;gap:10px" id="links"></div>
   </div>
+
+  <div class="panel">
+    <h2>6. Confirmacions</h2>
+    <label for="okey">Clau d'organitzador</label>
+    <input id="okey" autocomplete="off" type="password">
+    <div class="btns" style="margin-top:10px"><button class="pbtn" id="refresh">Actualitza</button><span class="hint" id="rsvpInfo"></span></div>
+    <div id="answers"></div>
+  </div>
 </section>
 
 </main>
@@ -260,6 +280,7 @@ const EVENT={
   pickup:"Diumenge 10 de gener al matí",
   place:"Camí del Molí, 4",town:"Sant Feliu de Codines",
   rsvp:"Confirmeu l'assistència responent al mateix WhatsApp on heu rebut la invitació.",
+  api:"",
   showSchedule:false,
   schedule:[["16:00","Arribada i benvinguda"],["16:30","Gran gimcana"],["18:30","Pijames posats!"],["19:30","Sopar de pizza"],["20:30","Pastís i espelmes"],["21:00","Pel·li"],["22:30","A dormir (o a intentar-ho)"],["09:30","Esmorzar i recollida"]],
   bag:["Sac de dormir o màrfega","Coixí","Pijama i sabatilles","Raspall i pasta de dents","Roba d'abric per a la gimcana (jaqueta, gorro i guants)","Muda per a l'endemà","Una llanterna petita","El teu peluix per dormir"]
@@ -489,7 +510,7 @@ function renderInv(){
     <p class="note">Toca cada cosa quan la tinguis a la bossa. Si tens alguna al·lèrgia o necessites alguna cosa especial, digues-ho als pares de la ${esc(EVENT.girl)}.</p>
   </div>
   ${EVENT.showSchedule?`<div class="sched"><h3 style="margin-bottom:8px">Què farem</h3>${EVENT.schedule.map(r=>`<div class="row"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}</div>`:""}
-  <div class="rsvp"><b>Vens?</b>${esc(EVENT.rsvp)}</div>
+  <div class="rsvp" id="rsvp"></div>
   <button class="again" id="again">Torna a jugar als globus</button>`;
   const fl=$("#flip");if(fl)fl.addEventListener("click",()=>{fl.classList.toggle("on");if(fl.classList.contains("on"))burst(...centerOf(fl),50)});
   const bag=$("#bag");
@@ -498,8 +519,45 @@ function renderInv(){
   bag.addEventListener("click",e=>{const li=e.target.closest("li");if(li)tog(li)});
   bag.addEventListener("keydown",e=>{const li=e.target.closest("li");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tog(li)}});
   prog(false);
+  renderRsvp();
   $("#again").addEventListener("click",()=>{LS.set("done-"+location.hash,false);startGuest(G)});
   clearInterval(cdTimer);const cd=()=>{const ms=EVENT.when-new Date(),el=$("#cd");if(!el)return;if(ms<=0){el.innerHTML=`<div style="grid-column:1/-1"><b>Avui és el dia!</b></div>`;return}const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;el.innerHTML=[[d,"dies"],[h,"hores"],[m,"minuts"],[s,"segons"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")};cd();cdTimer=setInterval(cd,1000);
+}
+
+// ---------- confirmació d'assistència ----------
+const api=(params)=>fetch(EVENT.api+"?"+new URLSearchParams(params).toString()).then(r=>r.json());
+function renderRsvp(){
+  const box=$("#rsvp");if(!box)return;
+  if(!EVENT.api){box.innerHTML=`<b>Vens?</b>${esc(EVENT.rsvp)}`;return}
+  const mine=LS.get("rsvp-"+location.hash,null);
+  if(mine&&!mine.edit){
+    box.innerHTML=mine.r==="si"
+      ?`<div class="done">Genial, t'esperem a la festa!</div><div class="st">Hem rebut la teva confirmació.</div><button class="again" id="rsvpEdit" style="color:#fff">Canvia la resposta</button>`
+      :`<div class="done">Gràcies per avisar!</div><div class="st">Et trobarem a faltar.</div><button class="again" id="rsvpEdit" style="color:#fff">Canvia la resposta</button>`;
+    $("#rsvpEdit").addEventListener("click",()=>{LS.set("rsvp-"+location.hash,Object.assign(mine,{edit:true}));renderRsvp()});
+    return;
+  }
+  box.innerHTML=`<b>Vens a la festa?</b>
+    <label for="rsvpNote" style="display:block;font-size:15px">Si vols, deixa'ns un missatge (al·lèrgies, hora de recollida…)</label>
+    <textarea id="rsvpNote" maxlength="300">${esc(mine&&mine.note||"")}</textarea>
+    <div class="opts"><button class="yes" data-r="si">Sí, hi vinc!</button><button class="no" data-r="no">No puc venir</button></div>
+    <div class="st" id="rsvpSt" role="status"></div>`;
+  box.querySelector(".opts").addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-r]");if(!b)return;
+    const r=b.dataset.r,note=$("#rsvpNote").value.trim().slice(0,300);
+    box.querySelectorAll(".opts button").forEach(x=>x.disabled=true);
+    $("#rsvpSt").textContent="Enviant…";
+    try{
+      const res=await api({a:"rsvp",id:location.hash.slice(1),n:G.n,c:chOf(G.c)[1],r,note});
+      if(!res.ok)throw 0;
+      LS.set("rsvp-"+location.hash,{r,note});
+      if(r==="si")rain(160);
+      renderRsvp();
+    }catch(err){
+      $("#rsvpSt").textContent="No s'ha pogut enviar. Torna-ho a provar o respon pel WhatsApp.";
+      box.querySelectorAll(".opts button").forEach(x=>x.disabled=false);
+    }
+  });
 }
 
 // ---------- organitzador ----------
@@ -518,6 +576,7 @@ function renderOrg(){
     <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}</select></div>
     <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button></div>`}).join("");
   renderImgs();renderLinks();
+  $("#okey").value=st.key||"";loadAnswers();
 }
 function renderImgs(){
   const bp=$("#bgPrev"),b=BAKED.bg||st.bg;
@@ -543,6 +602,31 @@ function renderLinks(){
     <div class="btns">${base?`<button class="sbtn" data-copy="${esc(msg)}">Copia missatge WhatsApp</button><button class="sbtn" data-copy="${esc(url)}">Copia l'enllaç</button>`:""}<a href="${esc(h)}" data-try="${esc(h)}" style="font-weight:800;color:#3b3fb0">Prova-la aquí</a></div></div>`;
   }).join("");
 }
+async function loadAnswers(){
+  const out=$("#answers"),info=$("#rsvpInfo");
+  if(!EVENT.api){info.textContent="Encara no hi ha cap full de respostes connectat.";return}
+  if(!st.key){info.textContent="Escriu la clau d'organitzador.";return}
+  info.textContent="Carregant…";
+  try{
+    const res=await api({a:"list",k:st.key});
+    if(!res.ok){info.textContent=res.error==="clau"?"La clau no és correcta.":"No s'han pogut llegir les respostes.";out.innerHTML="";return}
+    const L=letters();let k=0;
+    const guests=st.guests.filter(g=>g.n.trim()).map(g=>{const i=k++;return{n:g.n.trim(),c:g.c,id:enc({n:g.n.trim(),c:g.c,l:L.length?L[i%L.length]:"",t:i%2})}});
+    const by={};for(const r of res.rows)by[r.id]=r;
+    const rows=guests.map(g=>({g,r:by[g.id]}));
+    const extra=res.rows.filter(r=>!guests.some(g=>g.id===r.id));
+    const yes=res.rows.filter(r=>r.r==="Sí").length,no=res.rows.filter(r=>r.r==="No").length,pend=rows.filter(x=>!x.r).length;
+    const fmt=t=>{try{return new Date(t).toLocaleString("ca",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
+    out.innerHTML=`<div class="kpis"><div style="background:#2fbf61"><b>${yes}</b>Hi vénen</div><div style="background:#e0485f"><b>${no}</b>No poden</div><div style="background:#8a8fb8"><b>${pend}</b>Pendents</div></div>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Convidat</th><th>Resposta</th><th>Missatge</th><th>Quan</th></tr></thead><tbody>
+    ${rows.map(({g,r})=>`<tr><td><b>${esc(g.n)}</b><br><span class="hint" style="margin:0">${esc(chOf(g.c)[1])}</span></td><td>${r?`<span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span>`:`<span class="pill" style="background:#8a8fb8">Pendent</span>`}</td><td>${r?esc(r.note||""):""}</td><td>${r?esc(fmt(r.t)):""}</td></tr>`).join("")}
+    ${extra.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint" style="margin:0">${esc(r.c)} · enllaç antic</span></td><td><span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span></td><td>${esc(r.note||"")}</td><td>${esc(fmt(r.t))}</td></tr>`).join("")}
+    </tbody></table></div>`;
+    info.textContent="Actualitzat a les "+new Date().toLocaleTimeString("ca",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){info.textContent="No s'han pogut llegir les respostes."}
+}
+$("#okey").addEventListener("change",e=>{st.key=e.target.value.trim();save();loadAnswers()});
+$("#refresh").addEventListener("click",loadAnswers);
 $("#word").addEventListener("input",e=>{st.word=e.target.value;save();renderLinks()});
 $("#base").addEventListener("input",e=>{st.base=e.target.value.trim();save();renderLinks()});
 $("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
