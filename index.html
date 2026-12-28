@@ -171,7 +171,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .tbl th,.tbl td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
 .tbl th{font-size:13px;color:#555a85;border-top:0}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.kpis div{border-radius:14px;padding:10px;text-align:center;font-weight:800;color:#fff}
+.kpis div{border-radius:14px;padding:10px 4px;text-align:center;font-weight:800;color:#fff;font-size:14px;line-height:1.2}
+.tbl .pill{white-space:nowrap;display:inline-block}
 .kpis b{display:block;font:700 30px Fredoka}
 .again{background:none;color:var(--soft);text-decoration:underline;font:700 15px Nunito;justify-self:center;animation:none}
 
@@ -504,8 +505,9 @@ $("#giftBtn").addEventListener("click",openGift);
 
 // invitació
 let cdTimer=null;
+function stay(){const m=LS.get("rsvp-"+location.hash,null);if(G&&G.nd)return"festa";if(!m)return"";return m.r==="festa"?"festa":m.r==="no"?"no":"dorm"}
 function renderInv(){
-  const g=G,c=chOf(g.c),tm=TEAMS[g.t%2];
+  const g=G,sty=stay(),nd=sty==="festa",c=chOf(g.c),tm=TEAMS[g.t%2];
   $("#giftBox").style.display="";
   const checked=LS.get("bag-"+location.hash,[]);
   const t=(w,d=0)=>`<span>${[...w].map((ch,i)=>`<i style="animation-delay:${((d+i)*.08).toFixed(2)}s">${esc(ch)}</i>`).join("")}</span>`;
@@ -514,7 +516,7 @@ function renderInv(){
   <div class="hero">
     <div class="kick">Hola, ${esc(g.n)}! Estàs convidat/da a…</div>
     <h1 class="title">${words.map(w=>{const h=t(w,k);k+=w.length;return h}).join("")}</h1>
-    <p class="sub">${g.nd?`Fa ${EVENT.turns} anys i ho celebrem amb una tarda de gimcana, pizza i festa!`:`Fa ${EVENT.turns} anys i ho celebrem amb una nit de pijames, pizza i pel·li!`}</p>
+    <p class="sub">${nd?`Fa ${EVENT.turns} anys i ho celebrem amb una tarda de gimcana, pizza i festa!`:`Fa ${EVENT.turns} anys i ho celebrem amb una nit de pijames, pizza i pel·li!`}</p>
     <div class="cd" id="cd" aria-label="Compte enrere"></div>
   </div>
   <div class="char" style="background:${c[2]}">
@@ -528,7 +530,7 @@ function renderInv(){
   <div class="grid">
     <div class="tile"><div class="l">Quan</div><div class="v">${esc(EVENT.date)}</div><div class="s">A partir de les ${esc(EVENT.start)}</div></div>
     <div class="tile"><div class="l">On</div><div class="v">${esc(EVENT.place)}</div><div class="s">${esc(EVENT.town)}</div></div>
-    <div class="tile"><div class="l">Tornada a casa</div><div class="v">${esc(g.nd?EVENT.pickupParty:EVENT.pickup)}</div><div class="s">${g.nd?"Després de la festa":"Hi dormim!"}</div></div>
+    <div class="tile"><div class="l">Tornada a casa</div>${sty==="dorm"?`<div class="v">${esc(EVENT.pickup)}</div><div class="s">Hi dormim!</div>`:nd?`<div class="v">${esc(EVENT.pickupParty)}</div><div class="s">Després de la festa</div>`:`<div class="v" style="font-size:18px">Si et quedes a dormir: ${esc(EVENT.pickup)}</div><div class="s">Si només vens a la festa: ${esc(EVENT.pickupParty)}</div>`}</div>
   </div>
   <div class="rsvp" id="rsvp"></div>
   <div class="mission">
@@ -544,7 +546,7 @@ function renderInv(){
   <div class="bag">
     <h3>Què has de portar a la bossa</h3>
     <div class="prog"><i id="prog"></i></div>
-    <ul id="bag">${EVENT.bag.map((b,i)=>[b,i]).filter(([b])=>!(g.nd&&b[1])).map(([b,i])=>`<li data-i="${i}" class="${checked.includes(i)?"done":""}" tabindex="0" role="checkbox" aria-checked="${checked.includes(i)}"><span class="box">✓</span><span>${esc(b[0])}</span></li>`).join("")}</ul>
+    <ul id="bag">${EVENT.bag.map((b,i)=>[b,i]).filter(([b])=>!(nd&&b[1])).map(([b,i])=>`<li data-i="${i}" class="${checked.includes(i)?"done":""}" tabindex="0" role="checkbox" aria-checked="${checked.includes(i)}"><span class="box">✓</span><span>${esc(b[0])}${b[1]&&!sty?` <small style="color:#6b6fa0">(si et quedes a dormir)</small>`:""}</span></li>`).join("")}</ul>
     <p class="ok hide" id="bagOk">Bossa a punt! Ja estàs preparat/da per a la festa.</p>
     <p class="note">Toca cada cosa quan la tinguis a la bossa. Si tens alguna al·lèrgia o necessites alguna cosa especial, digues-ho als pares de la ${esc(EVENT.girl)}.</p>
   </div>
@@ -569,28 +571,33 @@ function renderRsvp(){
   if(!EVENT.api){box.innerHTML=`<b>Vens?</b>${esc(EVENT.rsvp)}`;return}
   const mine=LS.get("rsvp-"+location.hash,null);
   if(mine&&!mine.edit){
-    box.innerHTML=mine.r==="si"
-      ?`<div class="done">Genial, t'esperem a la festa!</div><div class="st">Hem rebut la teva confirmació.</div><button class="again" id="rsvpEdit" style="color:#fff">Canvia la resposta</button>`
-      :`<div class="done">Gràcies per avisar!</div><div class="st">Et trobarem a faltar.</div><button class="again" id="rsvpEdit" style="color:#fff">Canvia la resposta</button>`;
+    const r=mine.r==="si"?"dorm":mine.r;
+    box.innerHTML=(r==="dorm"
+      ?`<div class="done">Genial, t'esperem a la festa i a dormir!</div><div class="st">Hem rebut la teva confirmació.</div>`
+      :r==="festa"
+      ?`<div class="done">Genial, t'esperem a la festa!</div><div class="st">Hem rebut la teva confirmació. Tornada a casa: ${esc(EVENT.pickupParty)}.</div>`
+      :`<div class="done">Gràcies per avisar!</div><div class="st">Et trobarem a faltar.</div>`)+`<button class="again" id="rsvpEdit" style="color:#fff">Canvia la resposta</button>`;
     $("#rsvpEdit").addEventListener("click",()=>{LS.set("rsvp-"+location.hash,Object.assign(mine,{edit:true}));renderRsvp()});
     return;
   }
   box.innerHTML=`<b>Vens a la festa?</b>
     <label for="rsvpNote" style="display:block;font-size:15px">Si vols, deixa'ns un missatge (al·lèrgies, hora de recollida…)</label>
-    <textarea id="rsvpNote" maxlength="300">${esc(mine&&mine.note||"")}</textarea>
-    <div class="opts"><button class="yes" data-r="si">Sí, hi vinc!</button><button class="no" data-r="no">No puc venir</button></div>
+    <textarea id="rsvpNote" maxlength="280">${esc(mine&&mine.note||"")}</textarea>
+    <div class="opts"><button class="yes" data-r="dorm">Sí, i em quedo a dormir!</button><button class="yes" data-r="festa" style="background:#fff;color:#1b1d3a;box-shadow:0 5px 0 #c9c3d8">Sí, però només a la festa</button><button class="no" data-r="no">No puc venir</button></div>
     <div class="st" id="rsvpSt" role="status"></div>`;
   box.querySelector(".opts").addEventListener("click",async e=>{
     const b=e.target.closest("button[data-r]");if(!b)return;
-    const r=b.dataset.r,note=$("#rsvpNote").value.trim().slice(0,300);
+    const r=b.dataset.r,note=$("#rsvpNote").value.trim().slice(0,280);
     box.querySelectorAll(".opts button").forEach(x=>x.disabled=true);
     $("#rsvpSt").textContent="Enviant…";
     try{
-      const res=await api({a:"rsvp",id:location.hash.slice(1),n:G.n,pj:chOf(G.c)[1],r,note});
+      const tag=r==="dorm"?"[Dorm] ":r==="festa"?"[Només festa] ":"";
+      const res=await api({a:"rsvp",id:location.hash.slice(1),n:G.n,pj:chOf(G.c)[1],r:r==="no"?"no":"si",note:(tag+note).trim()});
       if(!res.ok)throw 0;
       LS.set("rsvp-"+location.hash,{r,note});
-      if(r==="si")rain(160);
-      renderRsvp();
+      renderInv();
+      const el=$("#rsvp");if(el)el.scrollIntoView({block:"center"});
+      if(r!=="no")rain(160);
     }catch(err){
       $("#rsvpSt").textContent="No s'ha pogut enviar. Torna-ho a provar o respon pel WhatsApp.";
       box.querySelectorAll(".opts button").forEach(x=>x.disabled=false);
@@ -612,8 +619,7 @@ function renderOrg(){
     <span class="mini">${avHtml(c)}</span>
     <div><label for="n${i}">Nom</label><input id="n${i}" data-k="n" value="${esc(g.n)}" placeholder="Nom del convidat" autocomplete="off"></div>
     <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}</select></div>
-    <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button>
-    <label style="grid-column:1/-1;display:flex;gap:10px;align-items:center;font-weight:800;color:#1b1d3a;min-height:44px;cursor:pointer"><input type="checkbox" data-k="dorm" ${g.nd?"":"checked"} style="width:22px;height:22px;min-height:0">Es queda a dormir</label></div>`}).join("");
+    <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button></div>`}).join("");
   renderImgs();renderLinks();
   $("#okey").value=st.key||"";loadAnswers();
 }
@@ -634,9 +640,9 @@ function renderLinks(){
   st.guests.map(g=>{
     if(!g.n.trim())return"";
     const i=k++,c=chOf(g.c),tm=TEAMS[i%2],l=L.length?L[i%L.length]:"";
-    const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2,nd:!!g.nd}),url=(base||"")+h;
+    const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2}),url=(base||"")+h;
     const msg=`Hola! ${g.n.trim()}, estàs convidat/da a la festa d'aniversari de la ${EVENT.girl}! 🎉 Obre la teva invitació secreta aquí: ${url}`;
-    return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span> <span class="pill" style="background:${g.nd?"#8a5a00":"#2b2f86"}">${g.nd?"Només festa":"Es queda a dormir"}</span></span></div>
+    return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span></span></div>
     ${base?`<code>${esc(url)}</code>`:""}
     <div class="btns">${base?`<button class="sbtn" data-copy="${esc(msg)}">Copia missatge WhatsApp</button><button class="sbtn" data-copy="${esc(url)}">Copia l'enllaç</button>`:""}<a href="${esc(h)}" data-try="${esc(h)}" style="font-weight:800;color:#3b3fb0">Prova-la aquí</a></div></div>`;
   }).join("");
@@ -650,16 +656,19 @@ async function loadAnswers(){
     const res=await api({a:"list",k:st.key});
     if(!res.ok){info.textContent=res.error==="clau"?"La clau no és correcta.":"No s'han pogut llegir les respostes.";out.innerHTML="";return}
     const L=letters();let k=0;
-    const guests=st.guests.filter(g=>g.n.trim()).map(g=>{const i=k++;return{n:g.n.trim(),c:g.c,id:enc({n:g.n.trim(),c:g.c,l:L.length?L[i%L.length]:"",t:i%2,nd:!!g.nd}),nd:!!g.nd}});
+    const guests=st.guests.filter(g=>g.n.trim()).map(g=>{const i=k++;return{n:g.n.trim(),c:g.c,id:enc({n:g.n.trim(),c:g.c,l:L.length?L[i%L.length]:"",t:i%2})}});
     const by={};for(const r of res.rows)by[r.id]=r;
     const rows=guests.map(g=>({g,r:by[g.id]}));
     const extra=res.rows.filter(r=>!guests.some(g=>g.id===r.id));
-    const yes=res.rows.filter(r=>r.r==="Sí").length,no=res.rows.filter(r=>r.r==="No").length,pend=rows.filter(x=>!x.r).length;
+    const kind=r=>r.r==="No"?"no":/^\[Només festa\]/.test(r.note||"")?"festa":"dorm";
+    const clean=r=>String(r.note||"").replace(/^\[(Dorm|Només festa)\]\s*/,"");
+    const lab=r=>({dorm:["Sí · dorm","#2fbf61"],festa:["Sí · només festa","#e0a800"],no:["No","#e0485f"]})[kind(r)];
+    const dorm=res.rows.filter(r=>kind(r)==="dorm").length,fes=res.rows.filter(r=>kind(r)==="festa").length,no=res.rows.filter(r=>kind(r)==="no").length,pend=rows.filter(x=>!x.r).length;
     const fmt=t=>{try{return new Date(t).toLocaleString("ca",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
-    out.innerHTML=`<div class="kpis"><div style="background:#2fbf61"><b>${yes}</b>Hi vénen</div><div style="background:#e0485f"><b>${no}</b>No poden</div><div style="background:#8a8fb8"><b>${pend}</b>Pendents</div></div>
+    out.innerHTML=`<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div style="background:#2a9d55"><b>${dorm}</b>Dormen</div><div style="background:#a87900"><b>${fes}</b>Només festa</div><div style="background:#d23c52"><b>${no}</b>No poden</div><div style="background:#6f7399"><b>${pend}</b>Pendents</div></div>
     <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Convidat</th><th>Resposta</th><th>Missatge</th><th>Quan</th></tr></thead><tbody>
-    ${rows.map(({g,r})=>`<tr><td><b>${esc(g.n)}</b><br><span class="hint" style="margin:0">${esc(chOf(g.c)[1])}</span></td><td>${r?`<span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span>`:`<span class="pill" style="background:#8a8fb8">Pendent</span>`}</td><td>${r?esc(r.note||""):""}</td><td>${r?esc(fmt(r.t)):""}</td></tr>`).join("")}
-    ${extra.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint" style="margin:0">${esc(r.c?r.c+" · ":"")}no és a la llista del panell</span></td><td><span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span></td><td>${esc(r.note||"")}</td><td>${esc(fmt(r.t))}</td></tr>`).join("")}
+    ${rows.map(({g,r})=>`<tr><td><b>${esc(g.n)}</b><br><span class="hint" style="margin:0">${esc(chOf(g.c)[1])}</span></td><td>${r?`<span class="pill" style="background:${lab(r)[1]}">${lab(r)[0]}</span>`:`<span class="pill" style="background:#8a8fb8">Pendent</span>`}</td><td>${r?esc(clean(r)):""}</td><td>${r?esc(fmt(r.t)):""}</td></tr>`).join("")}
+    ${extra.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint" style="margin:0">${esc(r.c?r.c+" · ":"")}no és a la llista del panell</span></td><td><span class="pill" style="background:${lab(r)[1]}">${lab(r)[0]}</span></td><td>${esc(clean(r))}</td><td>${esc(fmt(r.t))}</td></tr>`).join("")}
     </tbody></table></div>`;
     info.textContent="Actualitzat a les "+new Date().toLocaleTimeString("ca",{hour:"2-digit",minute:"2-digit"});
   }catch(e){info.textContent="No s'han pogut llegir les respostes."}
@@ -668,7 +677,7 @@ $("#okey").addEventListener("change",e=>{st.key=e.target.value.trim();save();loa
 $("#refresh").addEventListener("click",loadAnswers);
 $("#word").addEventListener("input",e=>{st.word=e.target.value;save();renderLinks()});
 $("#base").addEventListener("input",e=>{st.base=e.target.value.trim();save();renderLinks()});
-$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;if(e.target.dataset.k==="dorm"){st.guests[+r.dataset.i].nd=!e.target.checked;save();renderLinks();return}st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
+$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
 $("#guests").addEventListener("change",e=>{if(e.target.dataset.k==="c")renderOrg()});
 $("#guests").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;st.guests.splice(+d,1);if(!st.guests.length)st.guests.push({n:"",c:"gumball"});save();renderOrg()});
 $("#add").addEventListener("click",()=>{const used=st.guests.map(g=>g.c);const free=CH.find(c=>!used.includes(c[0]));st.guests.push({n:"",c:(free||CH[0])[0]});save();renderOrg();const ins=document.querySelectorAll("#guests input");ins[ins.length-1]?.focus()});
