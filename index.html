@@ -22,10 +22,12 @@ html{background:#0b0e3d}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1200px 700px at 80% -10%,#4a2fb0 0,transparent 60%),linear-gradient(180deg,#1a1f74,#0b0e3d);background-attachment:fixed}
 body.hasbg{background:linear-gradient(rgba(11,14,61,.55),rgba(11,14,61,.75)),var(--bgimg) center/cover fixed}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+body.ingame #floaters{opacity:.25}
+#floaters{transition:opacity .4s}
 #sky,#floaters,#party{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
 @keyframes tw{50%{opacity:.15;transform:scale(.6)}}
-.fl{position:absolute;bottom:-120px;width:var(--w,46px);aspect-ratio:46/57;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;opacity:.88;box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),inset 7px 7px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25);animation:rise linear infinite}
+.fl{position:absolute;bottom:-120px;width:var(--w,46px);aspect-ratio:46/57;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;opacity:.45;box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),inset 7px 7px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25);animation:rise linear infinite}
 .fl:before{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:inherit;border-top:0;filter:brightness(.85)}
 .fl:after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:60px;background:rgba(255,255,255,.7);transform-origin:top;animation:sway 2s ease-in-out infinite alternate}
 @keyframes rise{0%{transform:translateY(0) translateX(0) rotate(-4deg)}50%{transform:translateY(-62vh) translateX(18px) rotate(5deg)}100%{transform:translateY(-130vh) translateX(-10px) rotate(-3deg)}}
@@ -159,7 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .rsvp .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
 .rsvp .yes{background:var(--acc);color:#2a1d00;box-shadow:0 5px 0 #c99a00;font-size:20px}
 .rsvp .no{background:rgba(255,255,255,.22);color:#fff;font-size:18px}
-.rsvp textarea{width:100%;max-width:460px;min-height:70px;border:0;border-radius:14px;padding:10px 12px;font:600 16px Nunito;color:var(--cink);margin-top:10px;resize:vertical}
+.rsvp textarea{color-scheme:light;background:#fff;width:100%;max-width:460px;min-height:70px;border:0;border-radius:14px;padding:10px 12px;font:600 16px Nunito;color:var(--cink);margin-top:10px;resize:vertical}
 .rsvp .st{margin-top:10px;font-size:16px}
 .rsvp .done{font:700 22px Fredoka}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
@@ -431,7 +433,7 @@ function tick(){
 }
 const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 
-function show(id){for(const s of ["#home","#env","#game","#gift","#inv","#org"])$(s).classList.toggle("hide",s!==id);scrollTo(0,0)}
+function show(id){for(const s of ["#home","#env","#game","#gift","#inv","#org"])$(s).classList.toggle("hide",s!==id);document.body.classList.toggle("ingame",id==="#game");scrollTo(0,0)}
 
 // ---------- convidat ----------
 let G=null;
@@ -532,6 +534,7 @@ function renderInv(){
     <div class="tile"><div class="l">On</div><div class="v">${esc(EVENT.place)}</div><div class="s">${esc(EVENT.town)}</div></div>
     <div class="tile"><div class="l">Tornada a casa</div><div class="v">${esc(EVENT.pickup)}</div><div class="s">Hi dormim!</div></div>
   </div>
+  <div class="rsvp" id="rsvp"></div>
   <div class="mission">
     <div>
       <h3>Missió secreta</h3>
@@ -550,7 +553,6 @@ function renderInv(){
     <p class="note">Toca cada cosa quan la tinguis a la bossa. Si tens alguna al·lèrgia o necessites alguna cosa especial, digues-ho als pares de la ${esc(EVENT.girl)}.</p>
   </div>
   ${EVENT.showSchedule?`<div class="sched"><h3 style="margin-bottom:8px">Què farem</h3>${EVENT.schedule.map(r=>`<div class="row"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}</div>`:""}
-  <div class="rsvp" id="rsvp"></div>
   <button class="again" id="again">Torna a jugar als globus</button>`;
   const fl=$("#flip");if(fl)fl.addEventListener("click",()=>{fl.classList.toggle("on");if(fl.classList.contains("on"))burst(...centerOf(fl),50)});
   const bag=$("#bag");
