@@ -378,7 +378,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // imatges: incrustades al fitxer final, o pujades per l'organitzador en aquest navegador
 let BAKED={};try{BAKED=JSON.parse($("#assets").textContent||"{}")}catch(e){}
-let st=Object.assign({word:"BONANITGRETA",guests:[{n:"",c:"gumball"}],base:"https://moisesruiz.github.io/festa-greta/"||/^https?:/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.href.split("#")[0]:"",bg:"",av:{}},LS.get("org-greta2",{}));
+let st=Object.assign({word:"PIJAMAIPIZZA",guests:[{n:"",c:"gumball"}],base:"https://moisesruiz.github.io/festa-greta/"||/^https?:/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.href.split("#")[0]:"",bg:"",av:{}},LS.get("org-greta2",{}));
 const save=()=>{if(!LS.set("org-greta2",st))$("#dlMsg").textContent="Les imatges són massa grans per desar-les en aquest navegador; fes-les més petites."};
 const isOrg=()=>location.hash==="#organitzador";
 const bgImg=()=>BAKED.bg||(isOrg()?st.bg:"")||"";
