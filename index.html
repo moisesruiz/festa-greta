@@ -375,7 +375,9 @@ const TEAMS=[["Equip Estrella","#e6a817"],["Equip Lluna","#3b6fd8"]];
 const COLS=["#ff5da2","#ffd23f","#5ee6c4","#7aa7ff","#ff8a1f","#b98cff","#ff6b6b"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const chOf=id=>CH.find(c=>c[0]===id)||CH[0];
+const hsh=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.codePointAt(0))>>>0;return h};
+const CUSTOM_COLS=["#e2557a","#3f8fe0","#e8902a","#2fa86a","#8a5ce6","#d44fb0","#1f9fb0","#c9762b"];
+const chOf=id=>{if(String(id).startsWith("x:")){const n=String(id).slice(2).trim()||"Personatge sorpresa";return["x:"+n,n,CUSTOM_COLS[hsh(n)%CUSTOM_COLS.length],"Un personatge molt especial que ve a la festa."]}return CH.find(c=>c[0]===id)||CH[0]};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -386,7 +388,7 @@ const save=()=>{if(!LS.set("org-greta2",st))$("#dlMsg").textContent="Les imatges
 const isOrg=()=>location.hash==="#organitzador";
 const bgImg=()=>BAKED.bg||(isOrg()?st.bg:"")||"";
 const avImg=id=>(BAKED.av&&BAKED.av[id])||(st.av&&st.av[id])||"";
-const avHtml=(c)=>{const im=avImg(c[0]);return im?`<img src="${esc(im)}" alt="">`:avatar(c[2],CH.indexOf(c))};
+const avHtml=(c)=>{const im=avImg(c[0]);return im?`<img src="${esc(im)}" alt="">`:avatar(c[2],CH.indexOf(c)>=0?CH.indexOf(c):hsh(c[1]))};
 function applyBg(){const b=bgImg()||(BAKED.bg?BAKED.bg:"")||st.bg;document.body.classList.toggle("hasbg",!!b);if(b)document.body.style.setProperty("--bgimg",`url("${b}")`)}
 
 // enllaç: #g + hex(UTF-8 de "nom|personatge|lletra|equip")
@@ -615,7 +617,7 @@ function renderOrg(){
   $("#guests").innerHTML=st.guests.map((g,i)=>{const c=chOf(g.c);return`<div class="guest" data-i="${i}">
     <span class="mini">${avHtml(c)}</span>
     <div><label for="n${i}">Nom</label><input id="n${i}" data-k="n" value="${esc(g.n)}" placeholder="Nom del convidat" autocomplete="off"></div>
-    <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}</select></div>
+    <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}<option value="x:" ${String(g.c).startsWith("x:")?"selected":""}>Un altre (escriu-lo)…</option></select>${String(g.c).startsWith("x:")?`<input data-k="cx" aria-label="Nom del personatge" placeholder="Nom del personatge" value="${esc(String(g.c).slice(2))}" maxlength="30" style="margin-top:6px" autocomplete="off">`:""}</div>
     <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button></div>`}).join("");
   renderImgs();renderLinks();
   $("#okey").value=st.key||"";loadAnswers();
@@ -671,7 +673,10 @@ $("#okey").addEventListener("change",e=>{st.key=e.target.value.trim();save();loa
 $("#refresh").addEventListener("click",loadAnswers);
 $("#word").addEventListener("input",e=>{st.word=e.target.value;save();renderLinks()});
 $("#base").addEventListener("input",e=>{st.base=e.target.value.trim();save();renderLinks()});
-$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
+$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;const k=e.target.dataset.k,gg=st.guests[+r.dataset.i];
+  if(k==="cx"){gg.c="x:"+e.target.value.replace(/[|]/g,"").trimStart();save();renderLinks();return}
+  if(k==="c"&&e.target.value==="x:"&&String(gg.c).startsWith("x:"))return;
+  gg[k]=e.target.value;save();if(k==="c"){renderOrg();if(e.target.value==="x:"){const ins=document.querySelectorAll(`.guest[data-i="${r.dataset.i}"] input[data-k="cx"]`);ins[0]?.focus()}}else renderLinks()});
 $("#guests").addEventListener("change",e=>{if(e.target.dataset.k==="c")renderOrg()});
 $("#guests").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;st.guests.splice(+d,1);if(!st.guests.length)st.guests.push({n:"",c:"gumball"});save();renderOrg()});
 $("#add").addEventListener("click",()=>{const used=st.guests.map(g=>g.c);const free=CH.find(c=>!used.includes(c[0]));st.guests.push({n:"",c:(free||CH[0])[0]});save();renderOrg();const ins=document.querySelectorAll("#guests input");ins[ins.length-1]?.focus()});
