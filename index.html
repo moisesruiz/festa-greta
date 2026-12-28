@@ -304,12 +304,13 @@ const EVENT={
   when:new Date(2027,0,9,16,0),
   date:"Dissabte 9 de gener",start:"16:00",
   pickup:"Diumenge 10 de gener al matí",
+  pickupParty:"Dissabte 9 de gener al vespre",
   place:"Camí del Molí, 4",town:"Sant Feliu de Codines",
   rsvp:"Confirmeu l'assistència responent al mateix WhatsApp on heu rebut la invitació.",
   api:"https://script.google.com/macros/s/AKfycbykjaX7VyoChXAYLmG8aCGNfLl1YmLqjZfwADDItXHNCSGZISxkpxpWDpYPwdTUUdlxHA/exec",
   showSchedule:false,
   schedule:[["16:00","Arribada i benvinguda"],["16:30","Gran gimcana"],["18:30","Pijames posats!"],["19:30","Sopar de pizza"],["20:30","Pastís i espelmes"],["21:00","Pel·li"],["22:30","A dormir (o a intentar-ho)"],["09:30","Esmorzar i recollida"]],
-  bag:["Sac de dormir","Coixí","Pijama i sabatilles","Raspall i pasta de dents","Roba d'abric per a la gimcana (jaqueta, gorro i guants)","Muda per a l'endemà","Llanterna o frontal","El teu peluix, si dorms amb ell","Moltes ganes de passar-s'ho bé!"]
+  bag:[["Sac de dormir", true],["Coixí", true],["Pijama i sabatilles", true],["Raspall i pasta de dents", true],["Roba d'abric per a la gimcana (jaqueta, gorro i guants)", false],["Muda per a l'endemà", true],["Llanterna o frontal", false],["El teu peluix, si dorms amb ell", true],["Moltes ganes de passar-s'ho bé!", false]]
 };
 const CH=[
  ["gumball","Gumball","#2f9bea","Enginyós, xerraire i ple d'idees boges. Sempre té un pla… que gairebé mai surt com esperava!"],
@@ -385,8 +386,8 @@ const avHtml=(c)=>{const im=avImg(c[0]);return im?`<img src="${esc(im)}" alt="">
 function applyBg(){const b=bgImg()||(BAKED.bg?BAKED.bg:"")||st.bg;document.body.classList.toggle("hasbg",!!b);if(b)document.body.style.setProperty("--bgimg",`url("${b}")`)}
 
 // enllaç: #g + hex(UTF-8 de "nom|personatge|lletra|equip")
-const enc=o=>"g"+[...new TextEncoder().encode([o.n,o.c,o.l,o.t].join("|"))].map(b=>b.toString(16).padStart(2,"0")).join("");
-function dec(h){try{if(!/^g[0-9a-f]+$/.test(h)||h.length%2!==1)return null;const [n,c,l,t]=new TextDecoder().decode(new Uint8Array(h.slice(1).match(/../g).map(x=>parseInt(x,16)))).split("|");return n?{n,c,l:l||"",t:+t||0}:null}catch(e){return null}}
+const enc=o=>"g"+[...new TextEncoder().encode([o.n,o.c,o.l,o.t].concat(o.nd?["0"]:[]).join("|"))].map(b=>b.toString(16).padStart(2,"0")).join("");
+function dec(h){try{if(!/^g[0-9a-f]+$/.test(h)||h.length%2!==1)return null;const [n,c,l,t,d]=new TextDecoder().decode(new Uint8Array(h.slice(1).match(/../g).map(x=>parseInt(x,16)))).split("|");return n?{n,c,l:l||"",t:+t||0,nd:d==="0"}:null}catch(e){return null}}
 
 // decorat
 $("#sky").innerHTML=Array.from({length:70},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`).join("");
@@ -513,7 +514,7 @@ function renderInv(){
   <div class="hero">
     <div class="kick">Hola, ${esc(g.n)}! Estàs convidat/da a…</div>
     <h1 class="title">${words.map(w=>{const h=t(w,k);k+=w.length;return h}).join("")}</h1>
-    <p class="sub">Fa ${EVENT.turns} anys i ho celebrem amb una nit de pijames, pizza i pel·li!</p>
+    <p class="sub">${g.nd?`Fa ${EVENT.turns} anys i ho celebrem amb una tarda de gimcana, pizza i festa!`:`Fa ${EVENT.turns} anys i ho celebrem amb una nit de pijames, pizza i pel·li!`}</p>
     <div class="cd" id="cd" aria-label="Compte enrere"></div>
   </div>
   <div class="char" style="background:${c[2]}">
@@ -527,7 +528,7 @@ function renderInv(){
   <div class="grid">
     <div class="tile"><div class="l">Quan</div><div class="v">${esc(EVENT.date)}</div><div class="s">A partir de les ${esc(EVENT.start)}</div></div>
     <div class="tile"><div class="l">On</div><div class="v">${esc(EVENT.place)}</div><div class="s">${esc(EVENT.town)}</div></div>
-    <div class="tile"><div class="l">Tornada a casa</div><div class="v">${esc(EVENT.pickup)}</div><div class="s">Hi dormim!</div></div>
+    <div class="tile"><div class="l">Tornada a casa</div><div class="v">${esc(g.nd?EVENT.pickupParty:EVENT.pickup)}</div><div class="s">${g.nd?"Després de la festa":"Hi dormim!"}</div></div>
   </div>
   <div class="rsvp" id="rsvp"></div>
   <div class="mission">
@@ -543,7 +544,7 @@ function renderInv(){
   <div class="bag">
     <h3>Què has de portar a la bossa</h3>
     <div class="prog"><i id="prog"></i></div>
-    <ul id="bag">${EVENT.bag.map((b,i)=>`<li data-i="${i}" class="${checked.includes(i)?"done":""}" tabindex="0" role="checkbox" aria-checked="${checked.includes(i)}"><span class="box">✓</span><span>${esc(b)}</span></li>`).join("")}</ul>
+    <ul id="bag">${EVENT.bag.map((b,i)=>[b,i]).filter(([b])=>!(g.nd&&b[1])).map(([b,i])=>`<li data-i="${i}" class="${checked.includes(i)?"done":""}" tabindex="0" role="checkbox" aria-checked="${checked.includes(i)}"><span class="box">✓</span><span>${esc(b[0])}</span></li>`).join("")}</ul>
     <p class="ok hide" id="bagOk">Bossa a punt! Ja estàs preparat/da per a la festa.</p>
     <p class="note">Toca cada cosa quan la tinguis a la bossa. Si tens alguna al·lèrgia o necessites alguna cosa especial, digues-ho als pares de la ${esc(EVENT.girl)}.</p>
   </div>
@@ -551,7 +552,7 @@ function renderInv(){
   <button class="again" id="again">Torna a jugar als globus</button>`;
   const fl=$("#flip");if(fl)fl.addEventListener("click",()=>{fl.classList.toggle("on");if(fl.classList.contains("on"))burst(...centerOf(fl),50)});
   const bag=$("#bag");
-  const prog=(cel)=>{const n=bag.querySelectorAll("li.done").length,all=EVENT.bag.length;$("#prog").style.width=(n/all*100)+"%";$("#bagOk").classList.toggle("hide",n<all);if(cel&&n===all)rain(120)};
+  const prog=(cel)=>{const n=bag.querySelectorAll("li.done").length,all=bag.querySelectorAll("li").length;$("#prog").style.width=(n/all*100)+"%";$("#bagOk").classList.toggle("hide",n<all);if(cel&&n===all)rain(120)};
   const tog=li=>{li.classList.toggle("done");li.setAttribute("aria-checked",li.classList.contains("done"));if(li.classList.contains("done"))burst(...centerOf(li.querySelector(".box")),14,.5);LS.set("bag-"+location.hash,[...bag.querySelectorAll("li.done")].map(x=>+x.dataset.i));prog(true)};
   bag.addEventListener("click",e=>{const li=e.target.closest("li");if(li)tog(li)});
   bag.addEventListener("keydown",e=>{const li=e.target.closest("li");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tog(li)}});
@@ -611,7 +612,8 @@ function renderOrg(){
     <span class="mini">${avHtml(c)}</span>
     <div><label for="n${i}">Nom</label><input id="n${i}" data-k="n" value="${esc(g.n)}" placeholder="Nom del convidat" autocomplete="off"></div>
     <div><label for="c${i}">Personatge</label><select id="c${i}" data-k="c">${CH.map(x=>`<option value="${x[0]}" ${x[0]===g.c?"selected":""}>${esc(x[1])}</option>`).join("")}</select></div>
-    <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button></div>`}).join("");
+    <button class="x" data-del="${i}" aria-label="Treu el convidat">Treu</button>
+    <label style="grid-column:1/-1;display:flex;gap:10px;align-items:center;font-weight:800;color:#1b1d3a;min-height:44px;cursor:pointer"><input type="checkbox" data-k="dorm" ${g.nd?"":"checked"} style="width:22px;height:22px;min-height:0">Es queda a dormir</label></div>`}).join("");
   renderImgs();renderLinks();
   $("#okey").value=st.key||"";loadAnswers();
 }
@@ -632,9 +634,9 @@ function renderLinks(){
   st.guests.map(g=>{
     if(!g.n.trim())return"";
     const i=k++,c=chOf(g.c),tm=TEAMS[i%2],l=L.length?L[i%L.length]:"";
-    const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2}),url=(base||"")+h;
+    const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2,nd:!!g.nd}),url=(base||"")+h;
     const msg=`Hola! ${g.n.trim()}, estàs convidat/da a la festa d'aniversari de la ${EVENT.girl}! 🎉 Obre la teva invitació secreta aquí: ${url}`;
-    return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span></span></div>
+    return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span> <span class="pill" style="background:${g.nd?"#8a5a00":"#2b2f86"}">${g.nd?"Només festa":"Es queda a dormir"}</span></span></div>
     ${base?`<code>${esc(url)}</code>`:""}
     <div class="btns">${base?`<button class="sbtn" data-copy="${esc(msg)}">Copia missatge WhatsApp</button><button class="sbtn" data-copy="${esc(url)}">Copia l'enllaç</button>`:""}<a href="${esc(h)}" data-try="${esc(h)}" style="font-weight:800;color:#3b3fb0">Prova-la aquí</a></div></div>`;
   }).join("");
@@ -648,7 +650,7 @@ async function loadAnswers(){
     const res=await api({a:"list",k:st.key});
     if(!res.ok){info.textContent=res.error==="clau"?"La clau no és correcta.":"No s'han pogut llegir les respostes.";out.innerHTML="";return}
     const L=letters();let k=0;
-    const guests=st.guests.filter(g=>g.n.trim()).map(g=>{const i=k++;return{n:g.n.trim(),c:g.c,id:enc({n:g.n.trim(),c:g.c,l:L.length?L[i%L.length]:"",t:i%2})}});
+    const guests=st.guests.filter(g=>g.n.trim()).map(g=>{const i=k++;return{n:g.n.trim(),c:g.c,id:enc({n:g.n.trim(),c:g.c,l:L.length?L[i%L.length]:"",t:i%2,nd:!!g.nd}),nd:!!g.nd}});
     const by={};for(const r of res.rows)by[r.id]=r;
     const rows=guests.map(g=>({g,r:by[g.id]}));
     const extra=res.rows.filter(r=>!guests.some(g=>g.id===r.id));
@@ -666,7 +668,7 @@ $("#okey").addEventListener("change",e=>{st.key=e.target.value.trim();save();loa
 $("#refresh").addEventListener("click",loadAnswers);
 $("#word").addEventListener("input",e=>{st.word=e.target.value;save();renderLinks()});
 $("#base").addEventListener("input",e=>{st.base=e.target.value.trim();save();renderLinks()});
-$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
+$("#guests").addEventListener("input",e=>{const r=e.target.closest(".guest");if(!r)return;if(e.target.dataset.k==="dorm"){st.guests[+r.dataset.i].nd=!e.target.checked;save();renderLinks();return}st.guests[+r.dataset.i][e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==="c"){renderOrg()}else renderLinks()});
 $("#guests").addEventListener("change",e=>{if(e.target.dataset.k==="c")renderOrg()});
 $("#guests").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;st.guests.splice(+d,1);if(!st.guests.length)st.guests.push({n:"",c:"gumball"});save();renderOrg()});
 $("#add").addEventListener("click",()=>{const used=st.guests.map(g=>g.c);const free=CH.find(c=>!used.includes(c[0]));st.guests.push({n:"",c:(free||CH[0])[0]});save();renderOrg();const ins=document.querySelectorAll("#guests input");ins[ins.length-1]?.focus()});
