@@ -660,7 +660,7 @@ async function loadAnswers(){
     out.innerHTML=`<div class="kpis"><div style="background:#2fbf61"><b>${yes}</b>Hi vénen</div><div style="background:#e0485f"><b>${no}</b>No poden</div><div style="background:#8a8fb8"><b>${pend}</b>Pendents</div></div>
     <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Convidat</th><th>Resposta</th><th>Missatge</th><th>Quan</th></tr></thead><tbody>
     ${rows.map(({g,r})=>`<tr><td><b>${esc(g.n)}</b><br><span class="hint" style="margin:0">${esc(chOf(g.c)[1])}</span></td><td>${r?`<span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span>`:`<span class="pill" style="background:#8a8fb8">Pendent</span>`}</td><td>${r?esc(r.note||""):""}</td><td>${r?esc(fmt(r.t)):""}</td></tr>`).join("")}
-    ${extra.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint" style="margin:0">${esc(r.c)} · enllaç antic</span></td><td><span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span></td><td>${esc(r.note||"")}</td><td>${esc(fmt(r.t))}</td></tr>`).join("")}
+    ${extra.map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint" style="margin:0">${esc(r.c?r.c+" · ":"")}no és a la llista del panell</span></td><td><span class="pill" style="background:${r.r==="Sí"?"#2fbf61":"#e0485f"}">${esc(r.r)}</span></td><td>${esc(r.note||"")}</td><td>${esc(fmt(r.t))}</td></tr>`).join("")}
     </tbody></table></div>`;
     info.textContent="Actualitzat a les "+new Date().toLocaleTimeString("ca",{hour:"2-digit",minute:"2-digit"});
   }catch(e){info.textContent="No s'han pogut llegir les respostes."}
