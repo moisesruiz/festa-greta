@@ -588,7 +588,7 @@ function renderRsvp(){
     box.querySelectorAll(".opts button").forEach(x=>x.disabled=true);
     $("#rsvpSt").textContent="Enviant…";
     try{
-      const res=await api({a:"rsvp",id:location.hash.slice(1),n:G.n,c:chOf(G.c)[1],r,note});
+      const res=await api({a:"rsvp",id:location.hash.slice(1),n:G.n,pj:chOf(G.c)[1],r,note});
       if(!res.ok)throw 0;
       LS.set("rsvp-"+location.hash,{r,note});
       if(r==="si")rain(160);
