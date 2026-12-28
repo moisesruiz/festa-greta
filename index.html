@@ -6,9 +6,9 @@
 <title>Festa de pijames de la Greta</title>
 <meta name="claude:search" content="Invitació interactiva per a una festa d'aniversari i de pijames. Cada convidat obre un sobre, rebenta globus en un minijoc, descobreix el seu personatge en una caixa sorpresa i veu la data, el compte enrere, la seva lletra secreta per a la gimcana i què ha de portar. Té un panell d'organitzador per generar enllaços únics i pujar imatges. Estil nocturn festiu amb confeti, globus i estrelles.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Estàs convidat/da a l'aniversari de la Greta!">
+<meta property="og:title" content="Estàs convidat/da a la festa d'aniversari de la Greta!">
 <meta property="og:description" content="Festa de pijames · Dissabte 9 i diumenge 10 de gener · A partir de les 16:00 · Obre la teva invitació secreta">
-<meta property="og:image" content="https://moisesruiz.github.io/festa-greta/og.png">
+<meta property="og:image" content="https://moisesruiz.github.io/festa-greta/og-v2.png">
 <meta property="og:url" content="https://moisesruiz.github.io/festa-greta/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -638,7 +638,7 @@ function renderLinks(){
     if(!g.n.trim())return"";
     const i=k++,c=chOf(g.c),tm=TEAMS[i%2],l=L.length?L[i%L.length]:"";
     const h="#"+enc({n:g.n.trim(),c:g.c,l,t:i%2}),url=(base||"")+h;
-    const msg=`Hola! ${g.n.trim()}, estàs convidat/da a la festa de pijames de la ${EVENT.girl}! 🎉 Obre la teva invitació secreta aquí: ${url}`;
+    const msg=`Hola! ${g.n.trim()}, estàs convidat/da a la festa d'aniversari de la ${EVENT.girl}! 🎉 Obre la teva invitació secreta aquí: ${url}`;
     return`<div class="link"><div class="top"><b style="display:flex;gap:8px;align-items:center"><span class="mini">${avHtml(c)}</span>${esc(g.n.trim())}</b><span><span class="pill" style="background:${c[2]}">${esc(c[1])}</span> <span class="pill" style="background:${tm[1]}">${esc(tm[0])} · ${esc(l||"–")}</span></span></div>
     ${base?`<code>${esc(url)}</code>`:""}
     <div class="btns">${base?`<button class="sbtn" data-copy="${esc(msg)}">Copia missatge WhatsApp</button><button class="sbtn" data-copy="${esc(url)}">Copia l'enllaç</button>`:""}<a href="${esc(h)}" data-try="${esc(h)}" style="font-weight:800;color:#3b3fb0">Prova-la aquí</a></div></div>`;
@@ -689,7 +689,7 @@ $("#dl").addEventListener("click",()=>{
   const json=JSON.stringify(assets).replace(/</g,"\\u003c");
   const base=st.base.split("#")[0].trim();
   if(!/^https?:\/\//.test(base)){$("#dlMsg").textContent="Primer escriu l'adreça on penjaràs la invitació.";$("#base").focus();return}
-  let ogu="";try{ogu=new URL("og.png",base).href}catch(e){}
+  let ogu="";try{ogu=new URL("og-v2.png",base).href}catch(e){}
   const out=SRC.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${esc(ogu)}">`).replace(/<script type="application\/json" id="assets">[\s\S]*?<\/script>/,()=>`<script type="application/json" id="assets">${json}<\/script>`);
   (async()=>{
     let dlc=null;try{if(window.claude&&window.claude.use)dlc=await window.claude.use("downloads")}catch(e){}
