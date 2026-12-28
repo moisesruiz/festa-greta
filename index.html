@@ -40,6 +40,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .hide{display:none!important}
 .screen{min-height:86vh;display:grid;place-items:center;align-content:center;text-align:center;gap:22px}
 .lead{font-size:18px;color:var(--soft);margin:0}
+.parent{max-width:460px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.45);border-radius:20px;padding:14px 18px;font-weight:700;font-size:17px;line-height:1.45}
+.parent b{display:block;font:700 22px Fredoka;color:var(--acc);margin-bottom:4px}
 .lead b{display:block;font:700 clamp(36px,9vw,56px) Fredoka;color:#fff;margin-top:4px}
 
 /* sobre */
@@ -191,16 +193,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 </section>
 
 <section id="env" class="screen hide">
-  <p class="lead">Hi ha una invitació secreta per a<b id="envName">tu</b></p>
+  <div class="parent"><b>Hola, família!</b>Heu rebut una invitació secreta. Seieu-vos amb <span id="envKid">la persona convidada</span> i obriu-la plegats: a dins hi ha un joc i una sorpresa!</div>
+  <p class="lead">Invitació secreta per a<b id="envName">tu</b></p>
   <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Obre el sobre"><div class="flap"></div><div class="seal" id="seal">G</div></div>
   <button class="big" id="openBtn">Obre el sobre!</button>
 </section>
 
 <section id="game" class="hide">
   <div class="hud">
-    <h2 id="gTitle">Rebenta 9 globus!</h2>
+    <h2 id="gTitle">Rebenta 3 globus!</h2>
     <div class="meter"><i id="gBar"></i></div>
-    <div class="count" id="gCount">0 de 9</div>
+    <div class="count" id="gCount">0 de 3</div>
   </div>
 </section>
 
@@ -399,6 +402,7 @@ let G=null;
 function startGuest(g){
   G=g;applyBg();
   $("#envName").textContent=g.n;
+  $("#envKid").textContent=g.n;
   $("#seal").textContent=(g.n[0]||"G").toUpperCase();
   $("#envelope").classList.remove("open");
   if(LS.get("done-"+location.hash,false)){renderInv();show("#inv");return}
@@ -413,8 +417,8 @@ $("#envelope").addEventListener("click",openEnv);
 $("#envelope").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnv()}});
 $("#openBtn").addEventListener("click",openEnv);
 
-// joc: rebentar 9 globus
-const NEED=9;let popped=0,spawner=null;
+// joc: rebentar 3 globus
+const NEED=3;let popped=0,spawner=null;
 function startGame(){
   popped=0;upd();show("#game");
   [...document.querySelectorAll("#game .bal")].forEach(b=>b.remove());
@@ -440,7 +444,7 @@ function pop(b,c){
   burst(x,y,26,.8);popped++;upd();
   if(popped>=NEED){clearInterval(spawner);$("#gTitle").textContent="Genial!";rain(80);setTimeout(()=>{[...document.querySelectorAll("#game .bal")].forEach(x=>x.remove());showGift()},1100)}
 }
-const MSGS=["Rebenta 9 globus!","Molt bé!","Endavant!","Quina punteria!","Ja gairebé hi ets!","Un altre!","Increïble!","Només en falten dos!","L'últim!"];
+const MSGS=["Rebenta 3 globus!","Molt bé! Un altre!","L'últim!"];
 function upd(){$("#gBar").style.width=(popped/NEED*100)+"%";$("#gCount").textContent=`${popped} de ${NEED}`;$("#gTitle").textContent=MSGS[Math.min(popped,MSGS.length-1)]}
 
 // caixa sorpresa
